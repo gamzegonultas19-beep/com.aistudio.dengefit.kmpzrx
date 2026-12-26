@@ -1,0 +1,6 @@
+{
+  "name": "Denge",
+  "description": "Çevrimdışı 10.000+ yemek veritabanı, gerçekçi vücut ölçümleri silüeti, kalori ve su hesaplayıcı, âdet döngüsü diyeti ve egzersiz takibi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
