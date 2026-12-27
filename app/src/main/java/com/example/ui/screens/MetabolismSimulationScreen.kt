@@ -47,6 +47,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import com.example.ui.components.KrebsCycleContent
 import com.example.ui.components.LumoraLiveMetabolismContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -98,6 +99,7 @@ fun MetabolismSimulationScreen(
     state: DengeUiState,
     onBack: () -> Unit,
     onApplyWaterGoalMl: (Int) -> Unit,
+    initialSimMode: Int = 0,
     modifier: Modifier = Modifier
 ) {
     BackHandler(onBack = onBack)
@@ -123,7 +125,7 @@ fun MetabolismSimulationScreen(
     var includeCycle by remember { mutableStateOf(gender == Gender.FEMALE) }
     var weeks by remember { mutableIntStateOf(12) }
     var inspectedWeek by remember { mutableIntStateOf(12) }
-    var simMode by remember { mutableIntStateOf(0) } // 0 = Canlı 24s (Lumora), 1 = Haftalık Tahmin
+    var simMode by remember(initialSimMode) { mutableIntStateOf(initialSimMode.coerceIn(0, 2)) } // 0=Canlı 24s, 1=Haftalık, 2=Krebs
 
     val params = remember(
         state.profile, gender, activity, dailyIntake, dailyExercise,
@@ -169,8 +171,11 @@ fun MetabolismSimulationScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Metabolizma Simülasyonu", style = MaterialTheme.typography.headlineLarge)
                         Text(
-                            if (simMode == 0) "Saatlik organ, insülin, glikojen & yağ yakım akışı"
-                            else "Adaptif enerji dengesi · TEF · uyku · su & döngü etkisi",
+                            when (simMode) {
+                                0 -> "Saatlik organ, insülin, glikojen & yağ yakım akışı"
+                                1 -> "Adaptif enerji dengesi · TEF · uyku · su & döngü etkisi"
+                                else -> "Mitokondride 8 basamaklı sitrik asit (TCA) enerji döngüsü"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -178,22 +183,32 @@ fun MetabolismSimulationScreen(
                 }
             }
 
-            // Dual Mode Switcher: Live 24h Lumora vs Weekly Projection
+            // Triple Mode Switcher: Live 24h vs Weekly Projection vs Krebs Cycle
             item {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     SegmentedButton(
                         selected = simMode == 0,
                         onClick = { simMode = 0 },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2)
+                        shape = SegmentedButtonDefaults.itemShape(0, 3),
+                        modifier = Modifier.testTag("sim_tab_live")
                     ) {
-                        Text("Canlı 24s Anatomi")
+                        Text("Canlı 24s")
                     }
                     SegmentedButton(
                         selected = simMode == 1,
                         onClick = { simMode = 1 },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2)
+                        shape = SegmentedButtonDefaults.itemShape(1, 3),
+                        modifier = Modifier.testTag("sim_tab_weekly")
                     ) {
-                        Text("Haftalık Tahmin")
+                        Text("Haftalık")
+                    }
+                    SegmentedButton(
+                        selected = simMode == 2,
+                        onClick = { simMode = 2 },
+                        shape = SegmentedButtonDefaults.itemShape(2, 3),
+                        modifier = Modifier.testTag("sim_tab_krebs")
+                    ) {
+                        Text("Krebs")
                     }
                 }
             }
@@ -201,6 +216,11 @@ fun MetabolismSimulationScreen(
             if (simMode == 0) {
                 item {
                     LumoraLiveMetabolismContent(state = state)
+                }
+                item { Spacer(Modifier.height(16.dp)) }
+            } else if (simMode == 2) {
+                item {
+                    KrebsCycleContent(state = state)
                 }
                 item { Spacer(Modifier.height(16.dp)) }
             } else {

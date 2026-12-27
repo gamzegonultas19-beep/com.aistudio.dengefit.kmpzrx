@@ -77,7 +77,7 @@ fun computeAnatomyBodyScale(
     val s = (totalH / 760f).coerceIn(0.45f, 1.8f)
 
     // Keep head realistic (~7.6-7.8 heads tall human canon)
-    val headR = (totalH / 15.8f).coerceIn(18f, w * 0.088f)
+    val headR = (totalH / 15.8f).coerceIn(18f, (w * 0.088f).coerceAtLeast(18f))
     val chinY = headTopY + headR * 2.12f
 
     val safeHeight = heightCm.coerceIn(142.0f, 202.0f)

@@ -1,0 +1,430 @@
+package com.example.data.db
+
+/**
+ * Yemek dışı günlük besinler (meyve, sebze, kuruyemiş, tohum, kuru meyve, süt/peynir,
+ * bakliyat/tahıl, yağ/sos/baharat/tatlandırıcı, atıştırmalık/bisküvi/çikolata/dondurma,
+ * şarküteri/turşu/konserve, içecekler ve protein/takviye ürünleri).
+ *
+ * IntArray formatı: [grams, kcal, protein*10, carbs*10, fat*10, fiber*10]
+ */
+internal object NonMealFoodCatalog {
+
+    fun appendTo(
+        add: (
+            cuisine: String,
+            category: String,
+            phase: String,
+            items: Array<out Triple<String, String, IntArray>>
+        ) -> Unit
+    ) {
+        // 1. TAZE MEYVELER (ek çeşitler)
+        add(
+            "Dünya & Temel", "Temel & Meyve", "OVULATION", arrayOf(
+                Triple("Yeşil Elma (Granny Smith)", "orta boy", intArrayOf(150, 78, 5, 204, 2, 42)),
+                Triple("Kırmızı Elma (Starking)", "orta boy", intArrayOf(150, 82, 4, 214, 2, 36)),
+                Triple("Kırmızı Erik", "3 adet", intArrayOf(130, 60, 9, 148, 4, 18)),
+                Triple("Sarı Erik", "3 adet", intArrayOf(130, 58, 9, 142, 4, 18)),
+                Triple("Mürdüm Eriği", "3 adet", intArrayOf(135, 62, 10, 152, 4, 22)),
+                Triple("Siyah İncir (Bursa)", "2 adet", intArrayOf(110, 84, 8, 212, 4, 34)),
+                Triple("Beyaz Üzüm", "kase", intArrayOf(150, 102, 11, 264, 2, 14)),
+                Triple("Yerli Muz (Anamur)", "2 küçük", intArrayOf(120, 110, 13, 282, 4, 31)),
+                Triple("Kan Portakalı", "orta boy", intArrayOf(155, 74, 14, 184, 2, 36)),
+                Triple("Satsuma Mandalina", "2 adet", intArrayOf(140, 72, 11, 180, 3, 26)),
+                Triple("Limon", "adet", intArrayOf(65, 19, 7, 60, 2, 18)),
+                Triple("Misket Limonu (Lime)", "adet", intArrayOf(55, 17, 4, 58, 1, 15)),
+                Triple("Papaya", "kase", intArrayOf(145, 62, 7, 156, 4, 25)),
+                Triple("Ejder Meyvesi (Pitaya)", "adet", intArrayOf(160, 96, 19, 208, 6, 48)),
+                Triple("Çarkıfelek Meyvesi (Passiflora)", "2 adet", intArrayOf(70, 68, 15, 164, 5, 73)),
+                Triple("Frenk Üzümü", "kase", intArrayOf(115, 64, 16, 158, 2, 49)),
+                Triple("Turna Yemişi (Taze)", "kase", intArrayOf(100, 46, 5, 122, 1, 46)),
+                Triple("Beyaz Dut (Taze)", "kase", intArrayOf(130, 56, 19, 128, 5, 22)),
+                Triple("Yeni Dünya (Muşmula)", "4 adet", intArrayOf(120, 56, 5, 146, 2, 20)),
+                Triple("Kızılcık (Taze)", "kase", intArrayOf(120, 54, 6, 144, 2, 32)),
+                Triple("Pomelo", "kase", intArrayOf(190, 72, 14, 182, 1, 19)),
+                Triple("Guava", "orta boy", intArrayOf(120, 82, 31, 172, 11, 65)),
+                Triple("Liçi (Lychee)", "6 adet", intArrayOf(90, 59, 7, 149, 4, 12)),
+                Triple("Starfruit (Yıldız Meyvesi)", "orta boy", intArrayOf(110, 34, 11, 74, 4, 31))
+            )
+        )
+
+        // 2. ÇİĞ / TEMEL SEBZELER & YEŞİLLİKLER (ek çeşitler)
+        add(
+            "Dünya & Temel", "Temel & Sebze", "FOLLICULAR", arrayOf(
+                Triple("Göbek Marul", "kase", intArrayOf(80, 12, 8, 24, 1, 10)),
+                Triple("Kıvırcık Marul", "kase", intArrayOf(80, 14, 11, 23, 2, 17)),
+                Triple("Maydanoz", "demet", intArrayOf(30, 11, 9, 19, 2, 10)),
+                Triple("Dereotu", "demet", intArrayOf(25, 11, 9, 18, 3, 5)),
+                Triple("Taze Nane", "demet", intArrayOf(25, 11, 8, 21, 2, 17)),
+                Triple("Tere Otu", "kase", intArrayOf(50, 16, 13, 28, 4, 6)),
+                Triple("Semizotu", "kase", intArrayOf(90, 18, 18, 30, 3, 8)),
+                Triple("Pazı", "kase", intArrayOf(100, 19, 18, 37, 2, 16)),
+                Triple("Kale (Kıvırcık Kara Lahana)", "kase", intArrayOf(70, 34, 30, 62, 6, 28)),
+                Triple("Kara Lahana", "kase", intArrayOf(100, 32, 30, 54, 6, 36)),
+                Triple("Beyaz Lahana", "kase", intArrayOf(100, 25, 13, 58, 1, 25)),
+                Triple("Çeri Domates", "kase", intArrayOf(120, 22, 11, 47, 2, 14)),
+                Triple("Salkım Domates", "orta boy", intArrayOf(140, 26, 12, 56, 3, 17)),
+                Triple("Köy Biberi (Yeşil)", "2 adet", intArrayOf(90, 20, 8, 42, 2, 15)),
+                Triple("Çarliston Biber", "2 adet", intArrayOf(100, 22, 9, 46, 2, 16)),
+                Triple("Sarı Dolmalık Biber", "orta boy", intArrayOf(120, 32, 12, 76, 3, 14)),
+                Triple("Jalapeno Biberi", "2 adet", intArrayOf(30, 9, 3, 20, 1, 8)),
+                Triple("Kuru Soğan", "orta boy", intArrayOf(110, 44, 12, 102, 1, 19)),
+                Triple("Kırmızı Soğan", "orta boy", intArrayOf(110, 46, 13, 106, 1, 20)),
+                Triple("Taze Soğan", "3 sap", intArrayOf(45, 14, 8, 33, 1, 12)),
+                Triple("Sarımsak", "2 diş", intArrayOf(10, 15, 6, 33, 1, 2)),
+                Triple("Pırasa", "1 dal", intArrayOf(100, 61, 15, 142, 3, 18)),
+                Triple("Taze Fasulye (Çiğ)", "kase", intArrayOf(120, 37, 22, 84, 2, 32)),
+                Triple("Taze Bezelye", "kase", intArrayOf(100, 81, 54, 145, 4, 51)),
+                Triple("Edamame (Haşlanmış)", "kase", intArrayOf(120, 146, 143, 108, 62, 62)),
+                Triple("Bakla (Taze)", "kase", intArrayOf(120, 74, 67, 136, 7, 50)),
+                Triple("Bamya", "kase", intArrayOf(100, 33, 19, 75, 2, 32)),
+                Triple("Enginar Kalbi", "2 adet", intArrayOf(110, 52, 36, 116, 2, 59)),
+                Triple("Süt Mısır (Haşlanmış)", "1 koçan", intArrayOf(130, 125, 42, 272, 18, 31)),
+                Triple("Kırmızı Turp", "kase", intArrayOf(100, 16, 7, 34, 1, 16)),
+                Triple("Siyah Turp", "orta boy", intArrayOf(120, 22, 11, 46, 2, 20)),
+                Triple("Yer Elması", "porsiyon", intArrayOf(120, 88, 24, 209, 1, 19)),
+                Triple("İstiridye Mantarı", "kase", intArrayOf(110, 36, 36, 67, 4, 25)),
+                Triple("Kestane Mantarı", "kase", intArrayOf(110, 28, 34, 48, 3, 18)),
+                Triple("Shiitake Mantarı", "kase", intArrayOf(100, 34, 22, 68, 5, 25)),
+                Triple("Soya Filizi", "kase", intArrayOf(90, 27, 27, 53, 2, 16)),
+                Triple("Kök Kereviz", "porsiyon", intArrayOf(130, 55, 20, 120, 4, 23)),
+                Triple("Balkabağı (Çiğ)", "kase", intArrayOf(150, 39, 15, 98, 2, 10)),
+                Triple("Reyhan & Fesleğen", "demet", intArrayOf(20, 5, 6, 5, 1, 3)),
+                Triple("Taze Zencefil Kökü", "15 g", intArrayOf(15, 12, 3, 27, 1, 3)),
+                Triple("Salatalık (Çengelköy)", "2 adet", intArrayOf(120, 18, 8, 42, 1, 6)),
+                Triple("Kıvırcık Roka", "kase", intArrayOf(60, 15, 16, 22, 4, 10))
+            )
+        )
+
+        // 3. KURUYEMİŞ, TOHUM & KURU MEYVELER
+        add(
+            "Dünya & Temel", "Kuruyemiş & Tohum", "LUTEAL", arrayOf(
+                Triple("Kavrulmuş Badem", "avuç", intArrayOf(28, 168, 59, 59, 148, 31)),
+                Triple("Kavrulmuş Fındık", "avuç", intArrayOf(28, 181, 42, 49, 175, 26)),
+                Triple("Yer Fıstığı (Çiğ)", "avuç", intArrayOf(28, 159, 72, 45, 138, 24)),
+                Triple("Yer Fıstığı (Kavrulmuş)", "avuç", intArrayOf(28, 164, 68, 60, 140, 22)),
+                Triple("Sarı Leblebi", "avuç", intArrayOf(30, 114, 62, 186, 16, 38)),
+                Triple("Beyaz Leblebi", "avuç", intArrayOf(30, 112, 60, 188, 14, 36)),
+                Triple("Çıtır Tuzlu Leblebi", "avuç", intArrayOf(30, 126, 58, 178, 32, 32)),
+                Triple("Makadamya Cevizi", "avuç", intArrayOf(28, 201, 22, 39, 212, 24)),
+                Triple("Pekan Cevizi", "avuç", intArrayOf(28, 193, 26, 39, 202, 27)),
+                Triple("Brezilya Cevizi", "4 adet", intArrayOf(20, 131, 29, 24, 134, 15)),
+                Triple("Çam Fıstığı", "2 yk", intArrayOf(20, 135, 27, 26, 137, 7)),
+                Triple("Ay Çekirdeği (İç)", "2 yk", intArrayOf(25, 146, 52, 50, 129, 22)),
+                Triple("Kavrulmuş Kabak Çekirdeği", "2 yk", intArrayOf(25, 144, 76, 26, 125, 15)),
+                Triple("Susam", "1 yk", intArrayOf(12, 69, 21, 28, 60, 14)),
+                Triple("Çörek Otu", "1 tk", intArrayOf(5, 21, 10, 18, 12, 14)),
+                Triple("Haşhaş Tohumu", "1 yk", intArrayOf(10, 53, 18, 28, 42, 20)),
+                Triple("Kendir Tohumu", "2 yk", intArrayOf(20, 111, 63, 17, 98, 8)),
+                Triple("Haşlanmış Kestane", "5 adet", intArrayOf(65, 138, 16, 296, 10, 34)),
+                Triple("Közlenmiş Kestane", "5 adet", intArrayOf(65, 159, 21, 344, 14, 33)),
+                Triple("Sultani Kuru Üzüm", "2 yk", intArrayOf(30, 90, 9, 238, 1, 12)),
+                Triple("Kuru Turna Yemişi (Cranberry)", "2 yk", intArrayOf(30, 92, 1, 248, 3, 16)),
+                Triple("Kuru Erik", "4 adet", intArrayOf(40, 96, 9, 256, 2, 28)),
+                Triple("Kuru Dut", "avuç", intArrayOf(30, 104, 18, 228, 8, 34)),
+                Triple("Kuru Elma Halkası", "avuç", intArrayOf(30, 73, 3, 198, 1, 26)),
+                Triple("Kuru Mango", "3 dilim", intArrayOf(40, 128, 10, 314, 5, 10)),
+                Triple("Kuru Ananas", "3 dilim", intArrayOf(40, 134, 6, 336, 2, 18)),
+                Triple("Goji Berry (Kuru)", "2 yk", intArrayOf(25, 87, 36, 193, 1, 33)),
+                Triple("Hindistan Cevizi Rendesi", "2 yk", intArrayOf(18, 119, 12, 43, 116, 29)),
+                Triple("Hindistan Cevizi Cipsi", "avuç", intArrayOf(25, 162, 15, 62, 154, 38)),
+                Triple("Karışık Çiğ Kuruyemiş", "avuç", intArrayOf(30, 178, 54, 58, 158, 26)),
+                Triple("Karışık Kavrulmuş Kuruyemiş", "avuç", intArrayOf(30, 184, 53, 61, 163, 24)),
+                Triple("Mısır Patlağı (Karamelsiz Kuruyemişli)", "avuç", intArrayOf(30, 132, 32, 196, 46, 24)),
+                Triple("Karnıyarık Otu Tohumu (Psyllium)", "1 yk", intArrayOf(10, 35, 2, 85, 1, 80)),
+                Triple("Badem Unu", "3 yk", intArrayOf(30, 172, 64, 60, 150, 30))
+            )
+        )
+
+        // 4. SÜT ÜRÜNLERİ & PEYNİRLER
+        add(
+            "Dünya & Temel", "Süt & Peynir", "FOLLICULAR", arrayOf(
+                Triple("Tam Yağlı İnek Sütü", "bardak", intArrayOf(200, 124, 64, 96, 66, 0)),
+                Triple("Yarım Yağlı Süt", "bardak", intArrayOf(200, 96, 66, 98, 32, 0)),
+                Triple("Yağsız (Light) Süt", "bardak", intArrayOf(200, 70, 68, 100, 4, 0)),
+                Triple("Laktozsuz Süt", "bardak", intArrayOf(200, 94, 64, 96, 30, 0)),
+                Triple("Keçi Sütü", "bardak", intArrayOf(200, 138, 72, 90, 82, 0)),
+                Triple("Manda Sütü", "bardak", intArrayOf(200, 194, 76, 104, 138, 0)),
+                Triple("Soya Sütü (Şekersiz)", "bardak", intArrayOf(200, 68, 66, 14, 38, 12)),
+                Triple("Hindistan Cevizi Sütü (İçecek)", "bardak", intArrayOf(200, 42, 4, 18, 38, 4)),
+                Triple("Pirinç Sütü", "bardak", intArrayOf(200, 94, 6, 184, 20, 4)),
+                Triple("Kaju Sütü (Şekersiz)", "bardak", intArrayOf(200, 40, 12, 22, 28, 2)),
+                Triple("Probiyotik Sade Yoğurt", "kase", intArrayOf(150, 98, 64, 72, 48, 0)),
+                Triple("Light Süzme Yoğurt", "kase", intArrayOf(150, 88, 148, 56, 8, 0)),
+                Triple("Meyveli Yoğurt (Çilekli)", "kase", intArrayOf(150, 148, 52, 218, 44, 4)),
+                Triple("Keçi Yoğurdu", "kase", intArrayOf(150, 114, 62, 66, 70, 0)),
+                Triple("Manda Yoğurdu", "kase", intArrayOf(150, 152, 60, 74, 108, 0)),
+                Triple("Ezine Beyaz Peynir", "dilim", intArrayOf(40, 118, 72, 6, 98, 0)),
+                Triple("Keçi Peyniri (Taze)", "dilim", intArrayOf(40, 106, 74, 4, 84, 0)),
+                Triple("Tulum Peyniri (Erzincan)", "dilim", intArrayOf(35, 118, 74, 5, 96, 0)),
+                Triple("Hellim Peyniri", "2 dilim", intArrayOf(60, 198, 132, 12, 156, 0)),
+                Triple("Mozzarella Peyniri", "porsiyon", intArrayOf(50, 140, 111, 11, 102, 0)),
+                Triple("Cheddar Peyniri", "2 dilim", intArrayOf(40, 161, 100, 6, 132, 0)),
+                Triple("Parmesan Peyniri (Rendelenmiş)", "2 yk", intArrayOf(20, 86, 76, 8, 58, 0)),
+                Triple("Gouda Peyniri", "2 dilim", intArrayOf(40, 142, 100, 9, 110, 0)),
+                Triple("Edam Peyniri", "2 dilim", intArrayOf(40, 143, 100, 6, 111, 0)),
+                Triple("Brie Peyniri", "dilim", intArrayOf(40, 134, 83, 2, 111, 0)),
+                Triple("Camembert Peyniri", "dilim", intArrayOf(40, 120, 79, 2, 97, 0)),
+                Triple("Rokfor / Mavi Peynir", "porsiyon", intArrayOf(30, 111, 64, 6, 92, 0)),
+                Triple("Labne Peyniri", "2 yk", intArrayOf(40, 104, 24, 16, 96, 0)),
+                Triple("Krem Peynir (Light)", "2 yk", intArrayOf(40, 68, 36, 22, 48, 0)),
+                Triple("Ricotta Peyniri", "porsiyon", intArrayOf(60, 104, 68, 18, 78, 0)),
+                Triple("Maskarpone Peyniri", "2 yk", intArrayOf(40, 168, 18, 14, 174, 0)),
+                Triple("Çeçil Peyniri", "porsiyon", intArrayOf(45, 116, 112, 8, 74, 0)),
+                Triple("Dil Peyniri", "porsiyon", intArrayOf(45, 128, 104, 6, 92, 0)),
+                Triple("Örgü Peyniri", "porsiyon", intArrayOf(45, 132, 106, 8, 96, 0)),
+                Triple("Otlu Van Peyniri", "dilim", intArrayOf(40, 108, 72, 6, 86, 0)),
+                Triple("Sıvı Krema (%35 Yağlı)", "2 yk", intArrayOf(30, 102, 6, 8, 105, 0)),
+                Triple("Ekşi Krema (Sour Cream)", "2 yk", intArrayOf(30, 58, 7, 13, 56, 0))
+            )
+        )
+
+        // 5. BAKLİYAT, TAHIL & KURU GIDALAR
+        add(
+            "Dünya & Temel", "Bakliyat & Tahıl", "LUTEAL", arrayOf(
+                Triple("Pilavlık Bulgur (Kuru)", "porsiyon", intArrayOf(60, 205, 74, 455, 8, 75)),
+                Triple("İnce Kısırlık Bulgur (Kuru)", "porsiyon", intArrayOf(60, 204, 72, 452, 8, 72)),
+                Triple("Siyez Bulguru (Kuru)", "porsiyon", intArrayOf(60, 212, 86, 424, 14, 62)),
+                Triple("Basmati Pirinç (Kuru)", "porsiyon", intArrayOf(60, 214, 44, 472, 4, 8)),
+                Triple("Jasmin Pirinç (Kuru)", "porsiyon", intArrayOf(60, 216, 42, 480, 4, 6)),
+                Triple("Baldo Pirinç (Kuru)", "porsiyon", intArrayOf(60, 215, 42, 476, 4, 6)),
+                Triple("Siyah Pirinç (Haşlanmış)", "su bardağı", intArrayOf(170, 198, 62, 404, 22, 36)),
+                Triple("Tam Buğday Makarna (Kuru)", "porsiyon", intArrayOf(75, 261, 101, 532, 16, 68)),
+                Triple("Klasik Makarna (Kuru)", "porsiyon", intArrayOf(75, 274, 96, 558, 11, 24)),
+                Triple("Ev Yapımı Erişte (Kuru)", "porsiyon", intArrayOf(75, 276, 98, 526, 26, 22)),
+                Triple("Kuskus (Kuru)", "porsiyon", intArrayOf(60, 226, 76, 464, 4, 30)),
+                Triple("Arpa / Tel Şehriye (Kuru)", "porsiyon", intArrayOf(50, 182, 62, 372, 8, 16)),
+                Triple("Kırmızı Mercimek (Kuru)", "porsiyon", intArrayOf(60, 212, 156, 362, 7, 68)),
+                Triple("Yeşil Mercimek (Kuru)", "porsiyon", intArrayOf(60, 208, 150, 358, 8, 88)),
+                Triple("Sarı Mercimek (Kuru)", "porsiyon", intArrayOf(60, 214, 152, 368, 7, 62)),
+                Triple("Beluga Mercimeği (Haşlanmış)", "su bardağı", intArrayOf(170, 202, 162, 336, 8, 124)),
+                Triple("Kuru Nohut (Çiğ)", "porsiyon", intArrayOf(60, 218, 116, 368, 36, 74)),
+                Triple("Barbunya Fasulye (Haşlanmış)", "su bardağı", intArrayOf(170, 216, 148, 388, 9, 108)),
+                Triple("Börülce (Haşlanmış)", "su bardağı", intArrayOf(170, 198, 132, 358, 9, 112)),
+                Triple("Siyah Fasulye (Haşlanmış)", "su bardağı", intArrayOf(170, 224, 150, 404, 9, 148)),
+                Triple("Maş Fasulyesi (Haşlanmış)", "su bardağı", intArrayOf(170, 178, 120, 326, 7, 130)),
+                Triple("Tam Buğday Unu", "3 yk", intArrayOf(30, 102, 40, 216, 8, 32)),
+                Triple("Siyez Unu", "3 yk", intArrayOf(30, 108, 42, 208, 10, 28)),
+                Triple("Çavdar Unu", "3 yk", intArrayOf(30, 104, 32, 218, 6, 38)),
+                Triple("Yulaf Unu", "3 yk", intArrayOf(30, 116, 42, 204, 22, 24)),
+                Triple("Nohut Unu", "3 yk", intArrayOf(30, 116, 66, 174, 20, 32)),
+                Triple("Mısır Unu", "3 yk", intArrayOf(30, 110, 24, 232, 10, 22)),
+                Triple("İrmik", "3 yk", intArrayOf(35, 126, 44, 255, 4, 14)),
+                Triple("Galeta Unu", "3 yk", intArrayOf(30, 118, 40, 218, 16, 14)),
+                Triple("Yulaf Kepeği", "3 yk", intArrayOf(30, 74, 52, 198, 21, 46)),
+                Triple("Buğday Ruşeymi", "2 yk", intArrayOf(20, 72, 46, 104, 19, 26)),
+                Triple("Şekersiz Mısır Gevreği", "kase", intArrayOf(40, 148, 30, 336, 4, 12))
+            )
+        )
+
+        // 6. YAĞLAR, SOSLAR, SÜRÜLEBİLİRLER & BAHARATLAR
+        add(
+            "Dünya & Temel", "Yağ & Sos & Baharat", "MENSTRUAL", arrayOf(
+                Triple("Sızma Zeytinyağı", "1 yk", intArrayOf(14, 119, 0, 0, 135, 0)),
+                Triple("Tereyağı", "1 yk", intArrayOf(14, 102, 1, 0, 115, 0)),
+                Triple("Sade Yağ (Ghee)", "1 yk", intArrayOf(14, 123, 0, 0, 139, 0)),
+                Triple("Hindistan Cevizi Yağı", "1 yk", intArrayOf(14, 121, 0, 0, 135, 0)),
+                Triple("Avokado Yağı", "1 yk", intArrayOf(14, 124, 0, 0, 140, 0)),
+                Triple("Ayçiçek Yağı", "1 yk", intArrayOf(14, 120, 0, 0, 136, 0)),
+                Triple("Susam Yağı", "1 yk", intArrayOf(14, 120, 0, 0, 136, 0)),
+                Triple("Keten Tohumu Yağı", "1 yk", intArrayOf(14, 120, 0, 0, 136, 0)),
+                Triple("Mayonez", "1 yk", intArrayOf(15, 102, 2, 2, 112, 0)),
+                Triple("Light Mayonez", "1 yk", intArrayOf(15, 42, 1, 14, 42, 0)),
+                Triple("Ketçap", "1 yk", intArrayOf(17, 19, 2, 46, 0, 1)),
+                Triple("Şekersiz Ketçap", "1 yk", intArrayOf(17, 8, 2, 16, 0, 2)),
+                Triple("Dijon Hardal", "1 yk", intArrayOf(15, 10, 6, 8, 5, 5)),
+                Triple("Ballı Hardal Sosu", "1 yk", intArrayOf(18, 46, 4, 46, 28, 2)),
+                Triple("Soya Sosu", "1 yk", intArrayOf(16, 9, 13, 8, 1, 1)),
+                Triple("Teriyaki Sos", "1 yk", intArrayOf(18, 16, 11, 28, 0, 0)),
+                Triple("Sriracha Acı Sos", "1 yk", intArrayOf(15, 14, 3, 29, 1, 2)),
+                Triple("Barbekü Sosu", "1 yk", intArrayOf(18, 31, 1, 74, 1, 1)),
+                Triple("Ranch Salata Sosu", "1 yk", intArrayOf(15, 72, 2, 10, 76, 0)),
+                Triple("Sezar Salata Sosu", "1 yk", intArrayOf(15, 78, 3, 8, 82, 0)),
+                Triple("Pesto Sosu (Fesleğenli)", "1 yk", intArrayOf(15, 68, 8, 8, 68, 4)),
+                Triple("Salsa Sosu", "2 yk", intArrayOf(30, 10, 5, 21, 1, 6)),
+                Triple("Nar Ekşisi", "1 yk", intArrayOf(18, 52, 2, 128, 0, 0)),
+                Triple("Balzamik Sirke", "1 yk", intArrayOf(15, 14, 1, 27, 0, 0)),
+                Triple("Elma Sirkesi", "1 yk", intArrayOf(15, 3, 0, 1, 0, 0)),
+                Triple("Domates Salçası", "1 yk", intArrayOf(20, 17, 9, 34, 1, 8)),
+                Triple("Biber Salçası", "1 yk", intArrayOf(20, 22, 8, 42, 4, 12)),
+                Triple("Badem Ezmesi (Şekersiz)", "1 yk", intArrayOf(16, 98, 34, 30, 89, 16)),
+                Triple("Fındık Ezmesi (Şekersiz)", "1 yk", intArrayOf(16, 101, 24, 27, 97, 15)),
+                Triple("Kaju Ezmesi (Şekersiz)", "1 yk", intArrayOf(16, 94, 28, 44, 79, 5)),
+                Triple("Çiçek Balı", "1 yk", intArrayOf(21, 64, 1, 173, 0, 0)),
+                Triple("Kestane Balı", "1 yk", intArrayOf(21, 66, 1, 174, 0, 0)),
+                Triple("Üzüm Pekmezi", "1 yk", intArrayOf(20, 58, 2, 142, 0, 0)),
+                Triple("Dut Pekmezi", "1 yk", intArrayOf(20, 59, 4, 142, 0, 2)),
+                Triple("Keçiboynuzu Pekmezi", "1 yk", intArrayOf(20, 57, 6, 136, 1, 6)),
+                Triple("Akçaağaç Şurubu (Maple)", "1 yk", intArrayOf(20, 52, 0, 134, 0, 0)),
+                Triple("Çilek Reçeli", "1 yk", intArrayOf(20, 52, 1, 132, 0, 2)),
+                Triple("Vişne Reçeli", "1 yk", intArrayOf(20, 54, 1, 136, 0, 2)),
+                Triple("Kayısı Reçeli", "1 yk", intArrayOf(20, 51, 1, 130, 0, 3)),
+                Triple("Portakal Marmelatı", "1 yk", intArrayOf(20, 49, 1, 128, 0, 2)),
+                Triple("Kakao Tozu (Şekersiz)", "1 yk", intArrayOf(10, 23, 20, 58, 14, 33)),
+                Triple("Tarçın (Toz)", "1 tk", intArrayOf(3, 7, 1, 24, 0, 16)),
+                Triple("Zerdeçal (Toz)", "1 tk", intArrayOf(3, 10, 3, 20, 1, 7)),
+                Triple("Sumak", "1 tk", intArrayOf(3, 9, 1, 20, 2, 8)),
+                Triple("Kimyon", "1 tk", intArrayOf(3, 11, 5, 13, 7, 3)),
+                Triple("Kuru Kekik", "1 tk", intArrayOf(2, 6, 2, 14, 1, 9)),
+                Triple("Pul Biber", "1 tk", intArrayOf(3, 10, 4, 16, 4, 10))
+            )
+        )
+
+        // 7. ATIŞTIRMALIK, KRAKER, BİSKÜVİ, ÇİKOLATA & DONDURMA
+        add(
+            "Dünya & Temel", "Atıştırmalık & Bisküvi", "LUTEAL", arrayOf(
+                Triple("Patlamış Mısır (Yağsız)", "3 su bardağı", intArrayOf(25, 96, 32, 195, 11, 36)),
+                Triple("Patlamış Mısır (Yağlı & Tuzlu)", "3 su bardağı", intArrayOf(30, 152, 30, 178, 76, 32)),
+                Triple("Patates Cipsi (Klasik)", "porsiyon", intArrayOf(30, 161, 20, 158, 102, 12)),
+                Triple("Fırınlanmış Patates Cipsi", "porsiyon", intArrayOf(30, 132, 20, 214, 42, 14)),
+                Triple("Mısır Cipsi (Tortilla)", "porsiyon", intArrayOf(30, 148, 22, 188, 72, 18)),
+                Triple("Baharatlı Mısır Cipsi", "porsiyon", intArrayOf(30, 154, 21, 182, 80, 16)),
+                Triple("Mısır Patlağı", "2 adet", intArrayOf(18, 69, 14, 146, 5, 8)),
+                Triple("Karabuğday Patlağı", "2 adet", intArrayOf(18, 68, 22, 134, 6, 14)),
+                Triple("Sade Kraker", "4 adet", intArrayOf(25, 108, 24, 176, 32, 8)),
+                Triple("Tam Buğdaylı Kraker", "4 adet", intArrayOf(25, 102, 26, 168, 28, 22)),
+                Triple("Peynirli Kraker", "porsiyon", intArrayOf(30, 142, 34, 172, 68, 8)),
+                Triple("Çubuk Kraker", "porsiyon", intArrayOf(30, 114, 30, 224, 12, 10)),
+                Triple("Sade Galeta", "2 adet", intArrayOf(25, 98, 26, 186, 12, 12)),
+                Triple("Grissini (Susamlı)", "3 adet", intArrayOf(30, 126, 34, 206, 34, 16)),
+                Triple("Petibör Bisküvi", "4 adet", intArrayOf(28, 124, 20, 204, 38, 6)),
+                Triple("Yulaflı Bisküvi", "2 adet", intArrayOf(28, 128, 22, 182, 52, 16)),
+                Triple("Tam Buğdaylı Bisküvi", "2 adet", intArrayOf(28, 122, 24, 188, 42, 20)),
+                Triple("Kremalı Bisküvi", "2 adet", intArrayOf(28, 138, 16, 198, 58, 6)),
+                Triple("Çikolatalı Gofret", "adet", intArrayOf(35, 186, 22, 212, 102, 8)),
+                Triple("Fındıklı Gofret", "adet", intArrayOf(35, 192, 26, 198, 114, 10)),
+                Triple("Sütlü Çikolata", "4 kare", intArrayOf(25, 134, 19, 144, 78, 8)),
+                Triple("Beyaz Çikolata", "4 kare", intArrayOf(25, 136, 15, 148, 80, 0)),
+                Triple("Bitter Çikolata (%85)", "2 kare", intArrayOf(20, 116, 19, 48, 96, 26)),
+                Triple("Fındıklı Sütlü Çikolata", "4 kare", intArrayOf(25, 142, 22, 128, 92, 12)),
+                Triple("Antep Fıstıklı Çikolata", "4 kare", intArrayOf(25, 140, 24, 132, 88, 12)),
+                Triple("Şekersiz Bitter Çikolata", "2 kare", intArrayOf(20, 96, 16, 64, 78, 24)),
+                Triple("Damla Çikolata", "2 yk", intArrayOf(25, 126, 14, 158, 72, 14)),
+                Triple("Sade Lokum", "2 adet", intArrayOf(30, 106, 2, 262, 0, 0)),
+                Triple("Fıstıklı Lokum", "2 adet", intArrayOf(35, 138, 14, 246, 38, 8)),
+                Triple("Cezerye (Cevizli)", "2 dilim", intArrayOf(40, 132, 16, 212, 46, 18)),
+                Triple("Pestil (Cevizli)", "2 yaprak", intArrayOf(40, 138, 18, 238, 42, 14)),
+                Triple("Köme (Cevizli Sucuk)", "3 dilim", intArrayOf(40, 156, 22, 218, 68, 14)),
+                Triple("Pişmaniye", "porsiyon", intArrayOf(30, 132, 12, 236, 36, 4)),
+                Triple("Tahin Helvası", "dilim", intArrayOf(40, 208, 48, 204, 124, 16)),
+                Triple("Kestane Şekeri", "2 adet", intArrayOf(35, 108, 6, 256, 3, 8)),
+                Triple("Vanilyalı Dondurma", "2 top", intArrayOf(100, 207, 35, 236, 110, 4)),
+                Triple("Çikolatalı Dondurma", "2 top", intArrayOf(100, 216, 38, 282, 110, 12)),
+                Triple("Çilekli Dondurma", "2 top", intArrayOf(100, 192, 32, 276, 84, 6)),
+                Triple("Antep Fıstıklı Dondurma", "2 top", intArrayOf(100, 232, 48, 242, 132, 10)),
+                Triple("Limonlu Sorbe", "2 top", intArrayOf(100, 124, 4, 312, 0, 6)),
+                Triple("Yulaflı Granola Bar", "adet", intArrayOf(35, 156, 32, 228, 58, 24)),
+                Triple("Hurmalı Enerji Topu", "2 adet", intArrayOf(40, 148, 28, 218, 58, 26)),
+                Triple("Meyve Barı (Şekersiz)", "adet", intArrayOf(35, 118, 18, 202, 34, 28)),
+                Triple("Soslu Mısır (Kavrulmuş)", "avuç", intArrayOf(30, 138, 24, 196, 56, 22)),
+                Triple("Jelibon / Yumuşak Şeker", "avuç", intArrayOf(30, 102, 18, 234, 0, 0)),
+                Triple("Şekersiz Sakız", "2 adet", intArrayOf(4, 6, 0, 18, 0, 0))
+            )
+        )
+
+        // 8. ŞARKÜTERİ, TURŞU, KONSERVE & ZEYTİN
+        add(
+            "Dünya & Temel", "Şarküteri & Konserve", "OVULATION", arrayOf(
+                Triple("Dana Salam", "3 dilim", intArrayOf(45, 118, 62, 12, 98, 0)),
+                Triple("Hindi Salam", "3 dilim", intArrayOf(45, 68, 76, 16, 34, 0)),
+                Triple("Tavuk Salam", "3 dilim", intArrayOf(45, 72, 72, 18, 38, 0)),
+                Triple("Dana Sucuk", "5 dilim", intArrayOf(45, 178, 86, 10, 156, 0)),
+                Triple("Hindi Sucuk", "5 dilim", intArrayOf(45, 118, 92, 14, 84, 0)),
+                Triple("Dana Sosis", "2 adet", intArrayOf(70, 196, 94, 22, 168, 0)),
+                Triple("Pastırma (Çemensiz)", "4 dilim", intArrayOf(40, 102, 132, 6, 50, 0)),
+                Triple("Dana Jambon", "3 dilim", intArrayOf(45, 68, 98, 8, 26, 0)),
+                Triple("Hindi Füme", "3 dilim", intArrayOf(45, 54, 102, 6, 12, 0)),
+                Triple("Tavuk Füme", "3 dilim", intArrayOf(45, 58, 98, 6, 16, 0)),
+                Triple("Dana Kavurma", "porsiyon", intArrayOf(60, 198, 158, 2, 148, 0)),
+                Triple("Füme Somon", "porsiyon", intArrayOf(60, 112, 132, 0, 62, 0)),
+                Triple("Ton Balığı (Zeytinyağlı)", "kutu", intArrayOf(100, 198, 292, 0, 82, 0)),
+                Triple("Sardalya Konservesi", "kutu", intArrayOf(90, 187, 222, 0, 103, 0)),
+                Triple("Uskumru Konservesi", "kutu", intArrayOf(90, 178, 204, 0, 104, 0)),
+                Triple("Mısır Konservesi", "3 yk", intArrayOf(60, 56, 16, 118, 6, 14)),
+                Triple("Bezelye Konservesi", "3 yk", intArrayOf(60, 44, 28, 78, 2, 24)),
+                Triple("Közlenmiş Kırmızı Biber (Kavanoz)", "porsiyon", intArrayOf(100, 32, 10, 62, 4, 20)),
+                Triple("Közlenmiş Patlıcan (Kavanoz)", "porsiyon", intArrayOf(100, 38, 12, 74, 4, 28)),
+                Triple("Kuru Domates", "4 parça", intArrayOf(30, 78, 42, 167, 9, 37)),
+                Triple("Salatalık Turşusu", "3 adet", intArrayOf(60, 8, 3, 14, 1, 7)),
+                Triple("Lahana Turşusu (Sauerkraut)", "kase", intArrayOf(80, 15, 7, 34, 1, 23)),
+                Triple("Biber Turşusu", "4 adet", intArrayOf(40, 10, 3, 21, 1, 8)),
+                Triple("Karışık Turşu", "kase", intArrayOf(75, 16, 5, 34, 2, 14)),
+                Triple("Pancar Turşusu", "porsiyon", intArrayOf(80, 36, 12, 78, 1, 16)),
+                Triple("Kimchi (Fermente Lahana)", "kase", intArrayOf(80, 18, 13, 30, 3, 18)),
+                Triple("Kapari", "1 yk", intArrayOf(10, 2, 2, 5, 1, 3)),
+                Triple("Siyah Zeytin", "6 adet", intArrayOf(30, 48, 3, 18, 46, 10)),
+                Triple("Yeşil Zeytin", "6 adet", intArrayOf(30, 44, 3, 12, 44, 10)),
+                Triple("Kalamata Zeytin", "6 adet", intArrayOf(30, 56, 3, 14, 54, 10))
+            )
+        )
+
+        // 9. İÇECEKLER, KAHVE, ÇAY & MEYVE SULARI (ek çeşitler)
+        add(
+            "Dünya & Temel", "İçecek", "MENSTRUAL", arrayOf(
+                Triple("İçme Suyu", "bardak", intArrayOf(250, 0, 0, 0, 0, 0)),
+                Triple("Doğal Maden Suyu (Soda)", "şişe", intArrayOf(200, 0, 0, 0, 0, 0)),
+                Triple("Limonlu Maden Suyu", "şişe", intArrayOf(200, 36, 0, 88, 0, 0)),
+                Triple("Boza", "bardak", intArrayOf(200, 240, 48, 520, 8, 18)),
+                Triple("Espresso (Single)", "fincan", intArrayOf(30, 3, 1, 5, 0, 0)),
+                Triple("Double Espresso", "fincan", intArrayOf(60, 6, 2, 10, 0, 0)),
+                Triple("Cortado", "fincan", intArrayOf(120, 48, 28, 42, 22, 0)),
+                Triple("Caramel Macchiato", "kupa", intArrayOf(300, 210, 78, 312, 62, 0)),
+                Triple("Caffe Mocha", "kupa", intArrayOf(300, 245, 86, 326, 88, 12)),
+                Triple("White Chocolate Mocha", "kupa", intArrayOf(300, 278, 84, 384, 98, 2)),
+                Triple("Cold Brew Kahve", "bardak", intArrayOf(280, 8, 2, 6, 0, 0)),
+                Triple("Sütlü Türk Kahvesi", "fincan", intArrayOf(90, 48, 24, 52, 22, 0)),
+                Triple("Türk Kahvesi (Şekerli)", "fincan", intArrayOf(70, 42, 2, 104, 0, 0)),
+                Triple("Altın Süt (Zerdeçallı Süt)", "kupa", intArrayOf(240, 128, 62, 118, 64, 8)),
+                Triple("Beyaz Çay", "kupa", intArrayOf(250, 2, 0, 3, 0, 0)),
+                Triple("Oolong Çayı", "kupa", intArrayOf(250, 2, 0, 3, 0, 0)),
+                Triple("Rooibos Çayı", "kupa", intArrayOf(250, 2, 0, 4, 0, 0)),
+                Triple("Melisa Çayı", "kupa", intArrayOf(250, 2, 0, 4, 0, 0)),
+                Triple("Hibiskus Çayı", "kupa", intArrayOf(250, 4, 0, 8, 0, 0)),
+                Triple("Kiraz Sapı Çayı", "kupa", intArrayOf(250, 3, 0, 6, 0, 0)),
+                Triple("Mate Çayı", "kupa", intArrayOf(250, 6, 1, 14, 0, 0)),
+                Triple("Taze Nar Suyu", "bardak", intArrayOf(220, 118, 4, 288, 6, 2)),
+                Triple("Taze Elma Suyu", "bardak", intArrayOf(220, 102, 2, 248, 2, 4)),
+                Triple("Taze Havuç Suyu", "bardak", intArrayOf(220, 88, 20, 204, 3, 18)),
+                Triple("Taze Greyfurt Suyu", "bardak", intArrayOf(220, 86, 11, 202, 2, 2)),
+                Triple("Domates Suyu", "bardak", intArrayOf(220, 42, 18, 86, 2, 10)),
+                Triple("Vişne Nektarı", "bardak", intArrayOf(220, 112, 4, 274, 2, 2)),
+                Triple("Şeftali Nektarı", "bardak", intArrayOf(220, 116, 6, 282, 2, 6)),
+                Triple("Kayısı Nektarı", "bardak", intArrayOf(220, 118, 6, 286, 2, 8)),
+                Triple("Kola", "kutu", intArrayOf(330, 139, 0, 350, 0, 0)),
+                Triple("Şekersiz Kola (Zero)", "kutu", intArrayOf(330, 1, 0, 0, 0, 0)),
+                Triple("Portakallı Gazoz", "kutu", intArrayOf(330, 148, 0, 372, 0, 0)),
+                Triple("Sade Gazoz", "şişe", intArrayOf(250, 105, 0, 260, 0, 0)),
+                Triple("Enerji İçeceği", "kutu", intArrayOf(250, 112, 0, 275, 0, 0)),
+                Triple("Şekersiz Enerji İçeceği", "kutu", intArrayOf(250, 8, 0, 14, 0, 0)),
+                Triple("İzotonik Spor İçeceği", "şişe", intArrayOf(500, 125, 0, 305, 0, 0)),
+                Triple("Çikolatalı Süt", "kutu", intArrayOf(200, 152, 62, 224, 42, 8)),
+                Triple("Çilekli Süt", "kutu", intArrayOf(200, 148, 60, 218, 40, 2)),
+                Triple("Muzlu Süt", "kutu", intArrayOf(200, 150, 60, 222, 40, 4)),
+                Triple("Limonlu Buzlu Çay (Şekersiz)", "kutu", intArrayOf(330, 6, 0, 12, 0, 0))
+            )
+        )
+
+        // 10. TAKVİYE, PROTEİN ÜRÜNLERİ & FONKSİYONEL GIDALAR
+        add(
+            "Dünya & Temel", "Takviye & Protein", "OVULATION", arrayOf(
+                Triple("Whey Protein Tozu", "1 ölçek", intArrayOf(30, 120, 240, 24, 15, 2)),
+                Triple("İzole Whey Protein Tozu", "1 ölçek", intArrayOf(30, 110, 260, 6, 4, 0)),
+                Triple("Kazein Protein Tozu", "1 ölçek", intArrayOf(30, 116, 240, 26, 10, 4)),
+                Triple("Bezelye Protein Tozu (Vegan)", "1 ölçek", intArrayOf(30, 118, 228, 18, 18, 12)),
+                Triple("Kolajen Peptit Tozu", "1 ölçek", intArrayOf(10, 36, 90, 0, 0, 0)),
+                Triple("Protein Bar (Çikolatalı)", "adet", intArrayOf(50, 188, 180, 165, 58, 42)),
+                Triple("Protein Bar (Fıstık Ezmeli)", "adet", intArrayOf(50, 198, 185, 145, 78, 38)),
+                Triple("Protein Bar (Beyaz Çikolata)", "adet", intArrayOf(50, 192, 178, 172, 62, 36)),
+                Triple("Protein Puding (Çikolatalı)", "kase", intArrayOf(200, 156, 200, 108, 34, 12)),
+                Triple("Protein Puding (Vanilyalı)", "kase", intArrayOf(200, 152, 200, 112, 28, 4)),
+                Triple("Proteinli Süt", "şişe", intArrayOf(250, 158, 250, 122, 12, 0)),
+                Triple("Proteinli Sade Yoğurt", "kase", intArrayOf(150, 112, 165, 62, 22, 0)),
+                Triple("BCAA Elektrolit İçeceği", "bardak", intArrayOf(300, 20, 50, 0, 0, 0)),
+                Triple("Kreatin Monohidrat İçecek", "1 ölçek", intArrayOf(5, 0, 0, 0, 0, 0)),
+                Triple("Spirulina Tozu", "1 tk", intArrayOf(5, 15, 29, 12, 4, 2)),
+                Triple("Matcha Tozu", "1 tk", intArrayOf(3, 10, 9, 12, 1, 10)),
+                Triple("Keten Tohumu Unu", "2 yk", intArrayOf(20, 88, 42, 58, 56, 54)),
+                Triple("Keçiboynuzu Unu", "2 yk", intArrayOf(20, 44, 9, 178, 1, 80))
+            )
+        )
+    }
+}

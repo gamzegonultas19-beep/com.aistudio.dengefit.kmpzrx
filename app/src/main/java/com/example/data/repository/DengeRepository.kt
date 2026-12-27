@@ -12,6 +12,8 @@ import com.example.data.model.PhaseFoodCount
 import com.example.data.model.UserProfile
 import com.example.data.model.WaterLogEntry
 import com.example.domain.HealthCalculators
+import com.example.domain.NutritionEstimate
+import com.example.domain.NutritionEstimator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -30,6 +32,7 @@ class DengeRepository(private val database: DengeDatabase) {
     val profile: Flow<UserProfile?> = dao.observeProfile()
     val cycleSettings: Flow<CycleSettings?> = dao.observeCycleSettings()
     val totalFoodCount: Flow<Int> = dao.observeFoodCount()
+    val customFoodCount: Flow<Int> = dao.observeCustomFoodCount()
     val phaseFoodCounts: Flow<List<PhaseFoodCount>> = dao.observePhaseFoodCounts()
     val measurements: Flow<List<BodyMeasurementSnapshot>> = dao.observeMeasurements()
 
@@ -104,6 +107,7 @@ class DengeRepository(private val database: DengeDatabase) {
         cuisine: String,
         cyclePhase: String,
         filter: CalorieFilter,
+        onlyCustom: Boolean = false,
         limit: Int = 80
     ): Flow<List<FoodItem>> {
         val norm = HealthCalculators.normalizeTurkishSearch(query)
@@ -114,6 +118,7 @@ class DengeRepository(private val database: DengeDatabase) {
             minCal = filter.minCal,
             maxCal = filter.maxCal,
             minProtein = filter.minProtein,
+            onlyCustom = if (onlyCustom) 1 else 0,
             limit = limit
         )
     }
@@ -122,7 +127,8 @@ class DengeRepository(private val database: DengeDatabase) {
         query: String,
         cuisine: String,
         cyclePhase: String,
-        filter: CalorieFilter
+        filter: CalorieFilter,
+        onlyCustom: Boolean = false
     ): Flow<Int> {
         val norm = HealthCalculators.normalizeTurkishSearch(query)
         return dao.countMatchingFoods(
@@ -131,7 +137,8 @@ class DengeRepository(private val database: DengeDatabase) {
             cyclePhase = cyclePhase,
             minCal = filter.minCal,
             maxCal = filter.maxCal,
-            minProtein = filter.minProtein
+            minProtein = filter.minProtein,
+            onlyCustom = if (onlyCustom) 1 else 0
         )
     }
 
@@ -147,25 +154,54 @@ class DengeRepository(private val database: DengeDatabase) {
         fat: Float,
         fiber: Float,
         cyclePhase: String
-    ) {
-        val norm = HealthCalculators.normalizeTurkishSearch("$name $cuisine $category")
+    ): FoodItem {
+        val trimmedName = name.trim()
+        val norm = HealthCalculators.normalizeTurkishSearch("$trimmedName $cuisine $category")
+        val item = FoodItem(
+            name = trimmedName,
+            nameNormalized = norm,
+            cuisine = cuisine,
+            category = category,
+            servingLabel = servingLabel.ifBlank { "1 porsiyon ($servingGrams g)" },
+            servingGrams = servingGrams.coerceAtLeast(1),
+            calories = calories.coerceAtLeast(0),
+            protein = protein.coerceAtLeast(0f),
+            carbs = carbs.coerceAtLeast(0f),
+            fat = fat.coerceAtLeast(0f),
+            fiber = fiber.coerceAtLeast(0f),
+            cyclePhase = cyclePhase,
+            isCustom = true
+        )
+        val id = dao.insertFood(item)
+        return item.copy(id = id)
+    }
+
+    suspend fun updateCustomFood(item: FoodItem) {
+        val trimmedName = item.name.trim()
+        val norm = HealthCalculators.normalizeTurkishSearch("$trimmedName ${item.cuisine} ${item.category}")
         dao.insertFood(
-            FoodItem(
-                name = name.trim(),
+            item.copy(
+                name = trimmedName,
                 nameNormalized = norm,
-                cuisine = cuisine,
-                category = category,
-                servingLabel = servingLabel.ifBlank { "1 porsiyon ($servingGrams g)" },
-                servingGrams = servingGrams.coerceAtLeast(5),
-                calories = calories.coerceAtLeast(1),
-                protein = protein.coerceAtLeast(0f),
-                carbs = carbs.coerceAtLeast(0f),
-                fat = fat.coerceAtLeast(0f),
-                fiber = fiber.coerceAtLeast(0f),
-                cyclePhase = cyclePhase,
+                servingGrams = item.servingGrams.coerceAtLeast(1),
+                calories = item.calories.coerceAtLeast(0),
+                protein = item.protein.coerceAtLeast(0f),
+                carbs = item.carbs.coerceAtLeast(0f),
+                fat = item.fat.coerceAtLeast(0f),
+                fiber = item.fiber.coerceAtLeast(0f),
                 isCustom = true
             )
         )
+    }
+
+    suspend fun deleteCustomFood(id: Long) {
+        dao.deleteCustomFood(id)
+    }
+
+    suspend fun estimateNutrition(rawText: String): NutritionEstimate? = withContext(Dispatchers.IO) {
+        NutritionEstimator.estimate(rawText) { q, limit ->
+            dao.findFoodsForEstimate(q, limit)
+        }
     }
 
     fun observeFoodLogs(dateKey: String): Flow<List<FoodLogEntry>> =

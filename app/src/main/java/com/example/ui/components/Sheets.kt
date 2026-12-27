@@ -79,11 +79,21 @@ fun ProfileCalculatorSheet(
     onSave: (UserProfile) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var name by remember { mutableStateOf(currentProfile.name) }
     var gender by remember { mutableStateOf(runCatching { Gender.valueOf(currentProfile.gender) }.getOrDefault(Gender.FEMALE)) }
-    var age by remember { mutableIntStateOf(currentProfile.age) }
-    var heightCm by remember { mutableDoubleStateOf(currentProfile.heightCm) }
-    var weightKg by remember { mutableDoubleStateOf(currentProfile.weightKg) }
-    var targetWeightKg by remember { mutableDoubleStateOf(currentProfile.targetWeightKg) }
+    var age by remember { mutableIntStateOf(currentProfile.age.coerceIn(14, 95)) }
+    var ageText by remember { mutableStateOf(currentProfile.age.coerceIn(14, 95).toString()) }
+    var heightCm by remember { mutableDoubleStateOf(currentProfile.heightCm.coerceIn(130.0, 220.0)) }
+    var heightText by remember { mutableStateOf(currentProfile.heightCm.coerceIn(130.0, 220.0).roundToInt().toString()) }
+    var weightKg by remember { mutableDoubleStateOf(currentProfile.weightKg.coerceIn(35.0, 180.0)) }
+    var weightText by remember { mutableStateOf(HealthCalculators.formatDecimal(currentProfile.weightKg.coerceIn(35.0, 180.0))) }
+    var targetWeightKg by remember { mutableDoubleStateOf(currentProfile.targetWeightKg.coerceIn(35.0, 160.0)) }
+    var targetWeightText by remember { mutableStateOf(HealthCalculators.formatDecimal(currentProfile.targetWeightKg.coerceIn(35.0, 160.0))) }
+    var waterOverrideText by remember {
+        mutableStateOf(
+            if (currentProfile.manualWaterOverrideMl >= 1000) currentProfile.manualWaterOverrideMl.toString() else ""
+        )
+    }
     var activity by remember { mutableStateOf(runCatching { ActivityLevel.valueOf(currentProfile.activityLevel) }.getOrDefault(ActivityLevel.MODERATE)) }
     var goal by remember { mutableStateOf(runCatching { GoalMode.valueOf(currentProfile.goalMode) }.getOrDefault(GoalMode.LOSE)) }
 
@@ -99,6 +109,11 @@ fun ProfileCalculatorSheet(
         )
     }
 
+    val parsedWaterOverride = waterOverrideText.trim().toIntOrNull()?.takeIf { it >= 1000 }?.coerceIn(1000, 4500)
+    val effectiveWaterMl = parsedWaterOverride ?: previewMetrics.dailyWaterMl
+
+    fun parseTrDouble(raw: String): Double? = raw.trim().replace(',', '.').toDoubleOrNull()
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
@@ -112,17 +127,17 @@ fun ProfileCalculatorSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Kalori & Su Hesaplayıcı", style = MaterialTheme.typography.headlineMedium)
+                Text("Kişisel Bilgiler & Hedefler", style = MaterialTheme.typography.headlineMedium)
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Rounded.Close, contentDescription = "Kapat")
                 }
             }
             Text(
-                "Kilo, boy, yaş ve hareket düzeyinize göre BMR, TDEE ve günlük su ihtiyacınız canlı hesaplanır.",
+                "Değerleri doğrudan yazabilir veya kaydırıcıyla ayarlayabilirsiniz. BMR, TDEE ve su ihtiyacınız canlı güncellenir.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
             // Live Preview Card
             Surface(
@@ -152,18 +167,33 @@ fun ProfileCalculatorSheet(
                             Icon(Icons.Rounded.WaterDrop, null, tint = HydrationBlue)
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                "${HealthCalculators.formatDecimal(previewMetrics.dailyWaterMl / 1000.0)} L",
+                                "${HealthCalculators.formatDecimal(effectiveWaterMl / 1000.0)} L",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = HydrationBlue
                             )
                         }
-                        Text("Önerilen su", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(
+                            if (parsedWaterOverride != null) "Özel su hedefi" else "Önerilen su",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
+            OutlinedTextField(
+                value = name,
+                onValueChange = { if (it.length <= 40) name = it },
+                label = { Text("Ad Soyad") },
+                placeholder = { Text("Örn. Ayşe Yılmaz") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().testTag("profile_name_input")
+            )
+
+            Spacer(Modifier.height(14.dp))
             Text("Cinsiyet", style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -176,15 +206,102 @@ fun ProfileCalculatorSheet(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-            SliderMetricRow("Yaş", "$age yaş", age.toFloat(), 16f..80f) { age = it.roundToInt() }
-            SliderMetricRow("Boy", "${heightCm.roundToInt()} cm", heightCm.toFloat(), 140f..210f) { heightCm = it.roundToInt().toDouble() }
-            SliderMetricRow("Mevcut Kilo", "${HealthCalculators.formatDecimal(weightKg)} kg", weightKg.toFloat(), 40f..150f) {
-                weightKg = (it * 2).roundToInt() / 2.0
-            }
-            SliderMetricRow("Hedef Kilo", "${HealthCalculators.formatDecimal(targetWeightKg)} kg", targetWeightKg.toFloat(), 40f..140f) {
-                targetWeightKg = (it * 2).roundToInt() / 2.0
-            }
+            Spacer(Modifier.height(10.dp))
+            EditableMetricRow(
+                label = "Yaş",
+                unit = "yaş",
+                textValue = ageText,
+                sliderValue = age.toFloat(),
+                range = 14f..95f,
+                keyboardType = KeyboardType.Number,
+                testTag = "profile_age_input",
+                onTextChange = { raw ->
+                    ageText = raw.filter { it.isDigit() }.take(2)
+                    ageText.toIntOrNull()?.let { parsed ->
+                        age = parsed.coerceIn(14, 95)
+                    }
+                },
+                onSliderChange = { v ->
+                    val next = v.roundToInt().coerceIn(14, 95)
+                    age = next
+                    ageText = next.toString()
+                }
+            )
+            EditableMetricRow(
+                label = "Boy",
+                unit = "cm",
+                textValue = heightText,
+                sliderValue = heightCm.toFloat(),
+                range = 130f..220f,
+                keyboardType = KeyboardType.Decimal,
+                testTag = "profile_height_input",
+                onTextChange = { raw ->
+                    heightText = raw.filter { it.isDigit() || it == '.' || it == ',' }.take(5)
+                    parseTrDouble(heightText)?.let { parsed ->
+                        heightCm = parsed.coerceIn(130.0, 220.0)
+                    }
+                },
+                onSliderChange = { v ->
+                    val next = v.roundToInt().coerceIn(130, 220)
+                    heightCm = next.toDouble()
+                    heightText = next.toString()
+                }
+            )
+            EditableMetricRow(
+                label = "Mevcut Kilo",
+                unit = "kg",
+                textValue = weightText,
+                sliderValue = weightKg.toFloat(),
+                range = 35f..180f,
+                keyboardType = KeyboardType.Decimal,
+                testTag = "profile_weight_input",
+                onTextChange = { raw ->
+                    weightText = raw.filter { it.isDigit() || it == '.' || it == ',' }.take(5)
+                    parseTrDouble(weightText)?.let { parsed ->
+                        weightKg = parsed.coerceIn(35.0, 180.0)
+                    }
+                },
+                onSliderChange = { v ->
+                    val next = ((v * 2).roundToInt() / 2.0).coerceIn(35.0, 180.0)
+                    weightKg = next
+                    weightText = HealthCalculators.formatDecimal(next)
+                }
+            )
+            EditableMetricRow(
+                label = "Hedef Kilo",
+                unit = "kg",
+                textValue = targetWeightText,
+                sliderValue = targetWeightKg.toFloat(),
+                range = 35f..160f,
+                keyboardType = KeyboardType.Decimal,
+                testTag = "profile_target_weight_input",
+                onTextChange = { raw ->
+                    targetWeightText = raw.filter { it.isDigit() || it == '.' || it == ',' }.take(5)
+                    parseTrDouble(targetWeightText)?.let { parsed ->
+                        targetWeightKg = parsed.coerceIn(35.0, 160.0)
+                    }
+                },
+                onSliderChange = { v ->
+                    val next = ((v * 2).roundToInt() / 2.0).coerceIn(35.0, 160.0)
+                    targetWeightKg = next
+                    targetWeightText = HealthCalculators.formatDecimal(next)
+                }
+            )
+
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = waterOverrideText,
+                onValueChange = { waterOverrideText = it.filter { ch -> ch.isDigit() }.take(4) },
+                label = { Text("Günlük Su Hedefi (ml, isteğe bağlı)") },
+                placeholder = { Text("Otomatik: ${previewMetrics.dailyWaterMl} ml") },
+                supportingText = {
+                    Text("Boş bırakırsanız otomatik hesaplanır (1000–4500 ml arası).")
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().testTag("profile_water_goal_input")
+            )
 
             Spacer(Modifier.height(12.dp))
             Text("Hareket Düzeyi", style = MaterialTheme.typography.titleSmall)
@@ -235,23 +352,34 @@ fun ProfileCalculatorSheet(
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = {
+                    val safeName = name.trim().ifEmpty { currentProfile.name.ifBlank { "Kullanıcı" } }
+                    val safeAge = (ageText.toIntOrNull() ?: age).coerceIn(14, 95)
+                    val safeHeight = (parseTrDouble(heightText) ?: heightCm).coerceIn(130.0, 220.0)
+                    val safeWeight = (parseTrDouble(weightText) ?: weightKg).coerceIn(35.0, 180.0)
+                    val safeTargetWeight = (parseTrDouble(targetWeightText) ?: targetWeightKg).coerceIn(35.0, 160.0)
+                    val safeWaterOverride = if (waterOverrideText.isBlank()) {
+                        0
+                    } else {
+                        waterOverrideText.toIntOrNull()?.coerceIn(1000, 4500) ?: 0
+                    }
                     onSave(
                         currentProfile.copy(
+                            name = safeName,
                             gender = gender.name,
-                            age = age,
-                            heightCm = heightCm,
-                            weightKg = weightKg,
-                            targetWeightKg = targetWeightKg,
+                            age = safeAge,
+                            heightCm = safeHeight,
+                            weightKg = safeWeight,
+                            targetWeightKg = safeTargetWeight,
                             activityLevel = activity.name,
                             goalMode = goal.name,
-                            manualWaterOverrideMl = 0
+                            manualWaterOverrideMl = safeWaterOverride
                         )
                     )
                     onDismiss()
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp).testTag("save_profile_button")
             ) {
-                Text("Hesapla ve Kaydet")
+                Text("Bilgileri Kaydet ve Hesapla")
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -259,22 +387,44 @@ fun ProfileCalculatorSheet(
 }
 
 @Composable
-private fun SliderMetricRow(
+private fun EditableMetricRow(
     label: String,
-    valueText: String,
-    value: Float,
+    unit: String,
+    textValue: String,
+    sliderValue: Float,
     range: ClosedFloatingPointRange<Float>,
-    onChange: (Float) -> Unit
+    keyboardType: KeyboardType,
+    testTag: String,
+    onTextChange: (String) -> Unit,
+    onSliderChange: (Float) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            Text(valueText, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+            OutlinedTextField(
+                value = textValue,
+                onValueChange = onTextChange,
+                suffix = { Text(unit, style = MaterialTheme.typography.labelSmall) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.width(126.dp).testTag(testTag)
+            )
         }
-        Slider(value = value, onValueChange = onChange, valueRange = range)
+        Slider(
+            value = sliderValue.coerceIn(range.start, range.endInclusive),
+            onValueChange = onSliderChange,
+            valueRange = range
+        )
     }
 }
 
@@ -284,21 +434,56 @@ fun FoodPortionSheet(
     item: FoodItem,
     initialMeal: MealType,
     onDismiss: () -> Unit,
-    onLog: (MealType, Float) -> Unit
+    onLog: (MealType, Float) -> Unit,
+    onLogCustomValues: ((MealType, String, Int, Float, Float, Float, Float, Float) -> Unit)? = null,
+    onEditCustomFood: ((FoodItem) -> Unit)? = null,
+    onDeleteCustomFood: ((Long) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedMeal by remember { mutableStateOf(initialMeal) }
     var portion by remember { mutableFloatStateOf(1f) }
+    var customizeValues by remember { mutableStateOf(false) }
+
+    var customGramsText by remember { mutableStateOf(item.servingGrams.toString()) }
+    var customCalText by remember { mutableStateOf(item.calories.toString()) }
+    var customProteinText by remember { mutableStateOf(HealthCalculators.formatDecimal(item.protein.toDouble())) }
+    var customCarbsText by remember { mutableStateOf(HealthCalculators.formatDecimal(item.carbs.toDouble())) }
+    var customFatText by remember { mutableStateOf(HealthCalculators.formatDecimal(item.fat.toDouble())) }
+    var customFiberText by remember { mutableStateOf(HealthCalculators.formatDecimal(item.fiber.toDouble())) }
+
     val presets = listOf(0.5f, 1f, 1.5f, 2f)
 
-    val cal = (item.calories * portion).roundToInt()
-    val grams = (item.servingGrams * portion).roundToInt()
+    val cal = if (customizeValues) {
+        customCalText.trim().toIntOrNull()?.coerceAtLeast(0) ?: (item.calories * portion).roundToInt()
+    } else {
+        (item.calories * portion).roundToInt()
+    }
+    val grams = if (customizeValues) {
+        customGramsText.trim().toIntOrNull()?.coerceAtLeast(1) ?: (item.servingGrams * portion).roundToInt()
+    } else {
+        (item.servingGrams * portion).roundToInt()
+    }
+    val proteinVal = if (customizeValues) parseTrFloat(customProteinText)?.coerceAtLeast(0f) ?: 0f else item.protein * portion
+    val carbsVal = if (customizeValues) parseTrFloat(customCarbsText)?.coerceAtLeast(0f) ?: 0f else item.carbs * portion
+    val fatVal = if (customizeValues) parseTrFloat(customFatText)?.coerceAtLeast(0f) ?: 0f else item.fat * portion
+    val fiberVal = if (customizeValues) parseTrFloat(customFiberText)?.coerceAtLeast(0f) ?: 0f else item.fiber * portion
+    val estimatedKcal = estimateKcalFromMacros(proteinVal, carbsVal, fatVal)
     val phase = CyclePhase.fromKey(item.cyclePhase)
+
+    fun syncCustomFieldsFromPortion(newPortion: Float) {
+        customGramsText = (item.servingGrams * newPortion).roundToInt().coerceAtLeast(1).toString()
+        customCalText = (item.calories * newPortion).roundToInt().coerceAtLeast(0).toString()
+        customProteinText = HealthCalculators.formatDecimal((item.protein * newPortion).toDouble())
+        customCarbsText = HealthCalculators.formatDecimal((item.carbs * newPortion).toDouble())
+        customFatText = HealthCalculators.formatDecimal((item.fat * newPortion).toDouble())
+        customFiberText = HealthCalculators.formatDecimal((item.fiber * newPortion).toDouble())
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
         ) {
@@ -309,7 +494,7 @@ fun FoodPortionSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "${item.cuisine} • ${item.category}",
+                        "${item.cuisine} • ${item.category}${if (item.isCustom) " • Özel" else ""}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -321,20 +506,52 @@ fun FoodPortionSheet(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = phaseColor(phase).copy(alpha = 0.14f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "Döngü Uyumu: ${phase.label} fazına önerilir",
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = phaseColor(phase),
-                    fontWeight = FontWeight.SemiBold
-                )
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = phaseColor(phase).copy(alpha = 0.14f)
+                ) {
+                    Text(
+                        "Döngü Uyumu: ${phase.label}",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = phaseColor(phase),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                if (item.isCustom && (onEditCustomFood != null || onDeleteCustomFood != null)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (onEditCustomFood != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    onDismiss()
+                                    onEditCustomFood(item)
+                                },
+                                modifier = Modifier.testTag("edit_custom_food_button")
+                            ) {
+                                Text("Düzenle")
+                            }
+                        }
+                        if (onDeleteCustomFood != null) {
+                            IconButton(
+                                onClick = {
+                                    onDeleteCustomFood(item.id)
+                                    onDismiss()
+                                },
+                                modifier = Modifier.testTag("quick_delete_custom_food_button")
+                            ) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Özel besini sil", tint = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
@@ -348,14 +565,14 @@ fun FoodPortionSheet(
                         Text("$cal", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                         Text("kcal ($grams g)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    MacroMiniStat("Protein", "${HealthCalculators.formatDecimal((item.protein * portion).toDouble())}g", ProteinColor)
-                    MacroMiniStat("Karb", "${HealthCalculators.formatDecimal((item.carbs * portion).toDouble())}g", CarbsColor)
-                    MacroMiniStat("Yağ", "${HealthCalculators.formatDecimal((item.fat * portion).toDouble())}g", FatColor)
-                    MacroMiniStat("Lif", "${HealthCalculators.formatDecimal((item.fiber * portion).toDouble())}g", FiberColor)
+                    MacroMiniStat("Protein", "${HealthCalculators.formatDecimal(proteinVal.toDouble())}g", ProteinColor)
+                    MacroMiniStat("Karb", "${HealthCalculators.formatDecimal(carbsVal.toDouble())}g", CarbsColor)
+                    MacroMiniStat("Yağ", "${HealthCalculators.formatDecimal(fatVal.toDouble())}g", FatColor)
+                    MacroMiniStat("Lif", "${HealthCalculators.formatDecimal(fiberVal.toDouble())}g", FiberColor)
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
             Text("Öğün Seçimi", style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
             Row(
@@ -371,33 +588,116 @@ fun FoodPortionSheet(
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
-            Text("Porsiyon Miktarı", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Porsiyon Miktarı", style = MaterialTheme.typography.titleSmall)
+                if (onLogCustomValues != null) {
+                    FilterChip(
+                        selected = customizeValues,
+                        onClick = {
+                            if (!customizeValues) syncCustomFieldsFromPortion(portion)
+                            customizeValues = !customizeValues
+                        },
+                        label = { Text("Değerleri Düzenle") },
+                        modifier = Modifier.testTag("toggle_custom_values_chip")
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { portion = (portion - 0.25f).coerceAtLeast(0.25f) }) {
+                IconButton(onClick = {
+                    portion = (portion - 0.25f).coerceAtLeast(0.25f)
+                    if (customizeValues) syncCustomFieldsFromPortion(portion)
+                }) {
                     Icon(Icons.Rounded.Remove, contentDescription = "Porsiyon azalt")
                 }
                 presets.forEach { p ->
                     FilterChip(
                         selected = kotlin.math.abs(portion - p) < 0.05f,
-                        onClick = { portion = p },
+                        onClick = {
+                            portion = p
+                            if (customizeValues) syncCustomFieldsFromPortion(p)
+                        },
                         label = { Text("${HealthCalculators.formatDecimal(p.toDouble())}x") }
                     )
                 }
-                IconButton(onClick = { portion = (portion + 0.25f).coerceAtMost(6f) }) {
+                IconButton(onClick = {
+                    portion = (portion + 0.25f).coerceAtMost(6f)
+                    if (customizeValues) syncCustomFieldsFromPortion(portion)
+                }) {
                     Icon(Icons.Rounded.Add, contentDescription = "Porsiyon artır")
                 }
+            }
+
+            if (customizeValues && onLogCustomValues != null) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = customGramsText,
+                        onValueChange = { customGramsText = it.filter(Char::isDigit).take(4) },
+                        label = { Text("Gram") },
+                        suffix = { Text("g") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = customCalText,
+                        onValueChange = { customCalText = it.filter(Char::isDigit).take(5) },
+                        label = { Text("Kalori") },
+                        suffix = { Text("kcal") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f).testTag("override_food_calories_input")
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                MacroInputCard(
+                    proteinText = customProteinText,
+                    onProteinChange = { customProteinText = sanitizeDecimalInput(it) },
+                    carbsText = customCarbsText,
+                    onCarbsChange = { customCarbsText = sanitizeDecimalInput(it) },
+                    fatText = customFatText,
+                    onFatChange = { customFatText = sanitizeDecimalInput(it) },
+                    fiberText = customFiberText,
+                    onFiberChange = { customFiberText = sanitizeDecimalInput(it) },
+                    proteinVal = proteinVal,
+                    carbsVal = carbsVal,
+                    fatVal = fatVal,
+                    estimatedKcal = estimatedKcal,
+                    onApplyEstimatedKcal = {
+                        if (estimatedKcal > 0) customCalText = estimatedKcal.toString()
+                    }
+                )
             }
 
             Spacer(Modifier.height(18.dp))
             Button(
                 onClick = {
-                    onLog(selectedMeal, portion)
+                    if (customizeValues && onLogCustomValues != null) {
+                        onLogCustomValues(
+                            selectedMeal,
+                            "Özel ($grams g)",
+                            cal,
+                            proteinVal,
+                            carbsVal,
+                            fatVal,
+                            fiberVal,
+                            portion
+                        )
+                    } else {
+                        onLog(selectedMeal, portion)
+                    }
                     onDismiss()
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp).testTag("confirm_log_food_button")
@@ -414,130 +714,6 @@ private fun MacroMiniStat(label: String, value: String, color: androidx.compose.
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AddCustomFoodSheet(
-    onDismiss: () -> Unit,
-    onAdd: (String, String, String, Int, Int, Float, Float, Float, Float, String) -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var name by remember { mutableStateOf("") }
-    var cuisine by remember { mutableStateOf("Türk") }
-    var grams by remember { mutableStateOf("180") }
-    var calories by remember { mutableStateOf("260") }
-    var protein by remember { mutableStateOf("14") }
-    var carbs by remember { mutableStateOf("24") }
-    var fat by remember { mutableStateOf("11") }
-    var fiber by remember { mutableStateOf("4") }
-    var phase by remember { mutableStateOf(CyclePhase.FOLLICULAR) }
-
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .navigationBarsPadding()
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Özel Besin Ekle", style = MaterialTheme.typography.headlineMedium)
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, "Kapat") }
-            }
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Yemek Adı") },
-                placeholder = { Text("Örn. Ev Yapımı Kabak Çorbası") },
-                modifier = Modifier.fillMaxWidth().testTag("custom_food_name"),
-                singleLine = true
-            )
-            Spacer(Modifier.height(10.dp))
-            Text("Mutfak Kültürü", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                StaticCatalogs.cuisines.drop(1).forEach { c ->
-                    FilterChip(
-                        selected = cuisine == c.key,
-                        onClick = { cuisine = c.key },
-                        label = { Text("${c.flagEmoji} ${c.label}") }
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
-                    value = grams,
-                    onValueChange = { grams = it.filter(Char::isDigit) },
-                    label = { Text("Porsiyon (g)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = calories,
-                    onValueChange = { calories = it.filter(Char::isDigit) },
-                    label = { Text("Kalori (kcal)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = protein, onValueChange = { protein = it }, label = { Text("Protein") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f), singleLine = true)
-                OutlinedTextField(value = carbs, onValueChange = { carbs = it }, label = { Text("Karb") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f), singleLine = true)
-                OutlinedTextField(value = fat, onValueChange = { fat = it }, label = { Text("Yağ") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f), singleLine = true)
-            }
-            Spacer(Modifier.height(10.dp))
-            Text("Uygun Döngü Fazı", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                CyclePhase.entries.forEach { p ->
-                    FilterChip(
-                        selected = phase == p,
-                        onClick = { phase = p },
-                        label = { Text(p.label) }
-                    )
-                }
-            }
-            Spacer(Modifier.height(18.dp))
-            Button(
-                onClick = {
-                    if (name.isNotBlank()) {
-                        onAdd(
-                            name, cuisine, "Özel Tarif",
-                            grams.toIntOrNull() ?: 150,
-                            calories.toIntOrNull() ?: 200,
-                            protein.toFloatOrNull() ?: 10f,
-                            carbs.toFloatOrNull() ?: 20f,
-                            fat.toFloatOrNull() ?: 8f,
-                            fiber.toFloatOrNull() ?: 3f,
-                            phase.key
-                        )
-                        onDismiss()
-                    }
-                },
-                enabled = name.isNotBlank() && (calories.toIntOrNull() ?: 0) > 0,
-                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("save_custom_food_button")
-            ) {
-                Text("Veritabanına Kaydet")
-            }
-            Spacer(Modifier.height(20.dp))
-        }
     }
 }
 

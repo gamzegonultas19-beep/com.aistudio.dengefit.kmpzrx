@@ -172,18 +172,18 @@ internal fun computeBodyMetrics(
     val armRef = if (gender == Gender.MALE) 33f else 28.5f
 
     val chestHw = ((chestCm / chestRef) * (if (gender == Gender.MALE) 35.5f else 32.0f) * baseFactor)
-        .coerceIn(22f * scale, maxCanvasHw * 0.94f)
+        .coerceIn(22f * scale, (maxCanvasHw * 0.94f).coerceAtLeast(22f * scale))
     val shoulderHw = if (gender == Gender.MALE) {
-        (chestHw * 1.29f + 2f * scale).coerceIn(34f * scale, maxCanvasHw * 1.06f)
+        (chestHw * 1.29f + 2f * scale).coerceIn(34f * scale, (maxCanvasHw * 1.06f).coerceAtLeast(34f * scale))
     } else {
-        (chestHw * 1.18f + 3f * scale).coerceIn(31f * scale, maxCanvasHw * 1.00f)
+        (chestHw * 1.18f + 3f * scale).coerceIn(31f * scale, (maxCanvasHw * 1.00f).coerceAtLeast(31f * scale))
     }
     val waistHw = ((waistCm / waistRef) * (if (gender == Gender.MALE) 28.0f else 24.0f) * baseFactor)
-        .coerceIn(15.5f * scale, maxCanvasHw * 0.90f)
+        .coerceIn(15.5f * scale, (maxCanvasHw * 0.90f).coerceAtLeast(15.5f * scale))
     val hipHw = ((hipCm / hipRef) * (if (gender == Gender.MALE) 31.5f else 35.5f) * baseFactor)
-        .coerceIn(24f * scale, maxCanvasHw * 1.00f)
+        .coerceIn(24f * scale, (maxCanvasHw * 1.00f).coerceAtLeast(24f * scale))
     val thighW = ((thighCm / thighRef) * 18.6f * baseFactor)
-        .coerceIn(12f * scale, hipHw * 0.56f)
+        .coerceIn(12f * scale, (hipHw * 0.56f).coerceAtLeast(12f * scale))
     val armW = ((armCm / armRef) * (if (gender == Gender.MALE) 12.2f else 10.2f) * baseFactor)
         .coerceIn(6.8f * scale, 18.5f * scale)
     val neckHw = (headW * (if (gender == Gender.MALE) 0.36f else 0.30f))

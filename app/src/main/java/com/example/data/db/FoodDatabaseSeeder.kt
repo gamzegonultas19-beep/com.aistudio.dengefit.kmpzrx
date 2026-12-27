@@ -5,8 +5,8 @@ import com.example.domain.HealthCalculators
 import kotlin.math.roundToInt
 
 /**
- * Deterministically seeds 10,500+ authentic, culturally diverse foods offline
- * into Room SQLite inside a single fast transaction.
+ * Deterministically seeds 17,000+ authentic meals and everyday non-meal foods
+ * offline into Room SQLite inside a single fast transaction.
  */
 object FoodDatabaseSeeder {
 
@@ -147,6 +147,158 @@ object FoodDatabaseSeeder {
         Variant("Protein İlaveli", 1.08, 1.45, 3.20, 1.02, 1.02, 0.4, "OVULATION"),
         Variant("Sıcak / Ilık", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "MENSTRUAL"),
         Variant("Ballı (1 tatlı kaşığı)", 1.04, 1.22, 1.0, 1.38, 1.0, 0.0, "LUTEAL")
+    )
+
+    private val breakfastVariants = listOf(
+        Variant("Klasik Kahvaltı Porsiyonu", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "FOLLICULAR"),
+        Variant("Yarım Porsiyon", 0.55, 0.55, 0.55, 0.55, 0.55),
+        Variant("Doyurucu Büyük Porsiyon", 1.35, 1.35, 1.35, 1.35, 1.35, 0.0, "LUTEAL"),
+        Variant("Az Tuzlu / Light", 0.96, 0.80, 1.06, 0.92, 0.58, 0.2, "OVULATION"),
+        Variant("Tam Buğday Ekmekli", 1.18, 1.24, 1.14, 1.48, 1.02, 2.4, "LUTEAL"),
+        Variant("Ekşi Mayalı Ekmekli", 1.20, 1.28, 1.16, 1.54, 1.04, 1.8, "FOLLICULAR"),
+        Variant("Zeytinyağlı & Kekikli", 1.04, 1.14, 1.0, 1.0, 1.38, 0.3, "MENSTRUAL"),
+        Variant("Domates & Salatalık Eşlikli", 1.28, 1.08, 1.05, 1.22, 1.02, 1.8, "OVULATION"),
+        Variant("Bol Proteinli (Yumurta İlaveli)", 1.22, 1.20, 1.52, 0.95, 1.18, 0.0, "OVULATION"),
+        Variant("Şekersiz / Doğal", 0.96, 0.78, 1.0, 0.68, 0.94, 0.4, "FOLLICULAR"),
+        Variant("Yulaflı Fit Versiyon", 1.04, 0.92, 1.14, 1.04, 0.78, 2.6, "LUTEAL"),
+        Variant("Avokadolu", 1.16, 1.28, 1.06, 1.10, 1.62, 2.4, "MENSTRUAL"),
+        Variant("Cevizli & Tarçınlı", 1.08, 1.18, 1.10, 1.04, 1.34, 1.0, "LUTEAL"),
+        Variant("Laktozsuz / Hafif", 1.0, 0.90, 1.02, 0.94, 0.80, 0.0, "FOLLICULAR"),
+        Variant("Glutensiz Alternatif", 0.98, 0.94, 1.0, 0.92, 0.96, 1.2, "OVULATION"),
+        Variant("Serpme Kahvaltı Tabağı (Küçük)", 1.45, 1.48, 1.32, 1.42, 1.52, 1.8, "LUTEAL")
+    )
+
+    private val produceVariants = listOf(
+        Variant("Standart Porsiyon", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "OVULATION"),
+        Variant("Küçük / Yarım Porsiyon", 0.55, 0.55, 0.55, 0.55, 0.55),
+        Variant("Büyük Porsiyon", 1.40, 1.40, 1.40, 1.40, 1.40),
+        Variant("50 g", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("100 g", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("150 g", 1.50, 1.50, 1.50, 1.50, 1.50),
+        Variant("200 g", 2.00, 2.00, 2.00, 2.00, 2.00),
+        Variant("Çiğ / Taze", 1.0, 1.0, 1.0, 1.0, 1.0, 0.2, "OVULATION"),
+        Variant("Haşlanmış", 1.0, 0.96, 1.0, 0.97, 0.95, 0.2, "FOLLICULAR"),
+        Variant("Buharda Pişmiş", 1.0, 0.96, 1.0, 0.98, 0.95, 0.4, "FOLLICULAR"),
+        Variant("Fırınlanmış", 0.95, 1.04, 1.0, 1.02, 1.05, 0.3, "LUTEAL"),
+        Variant("Organik / Mevsim", 1.0, 1.0, 1.0, 1.0, 1.0, 0.2, "OVULATION"),
+        Variant("Yıkanmış / Dilimlenmiş", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("Zeytinyağı & Limonlu", 1.05, 1.24, 1.0, 1.01, 1.55, 0.2, "MENSTRUAL"),
+        Variant("Tuzsuz / Doğal", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "MENSTRUAL"),
+        Variant("Smoothie / Püre", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "LUTEAL")
+    )
+
+    private val nutSeedVariants = listOf(
+        Variant("1 Avuç (Standart)", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "LUTEAL"),
+        Variant("Yarım Avuç", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("2 Avuç", 2.00, 2.00, 2.00, 2.00, 2.00),
+        Variant("Küçük Ölçü (10 g)", 0.36, 0.36, 0.36, 0.36, 0.36),
+        Variant("25 g", 0.90, 0.90, 0.90, 0.90, 0.90),
+        Variant("50 g", 1.78, 1.78, 1.78, 1.78, 1.78),
+        Variant("100 g", 3.57, 3.57, 3.57, 3.57, 3.57),
+        Variant("Çiğ / Kavrulmamış", 1.0, 0.98, 1.0, 1.0, 0.98, 0.2, "MENSTRUAL"),
+        Variant("Fırında Kavrulmuş", 1.0, 1.03, 1.0, 1.0, 1.04, 0.0, "LUTEAL"),
+        Variant("Tuzsuz / Doğal", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "OVULATION"),
+        Variant("Az Tuzlu", 1.0, 1.01, 1.0, 1.0, 1.01),
+        Variant("Organik / Yerli", 1.0, 1.0, 1.0, 1.0, 1.0, 0.1, "FOLLICULAR"),
+        Variant("İnce Çekilmiş / Kıyılmış", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("Yoğurt Üzeri Servis", 0.70, 0.70, 0.70, 0.70, 0.70, 0.0, "FOLLICULAR"),
+        Variant("Salata Üzeri Servis", 0.65, 0.65, 0.65, 0.65, 0.65, 0.0, "OVULATION"),
+        Variant("Yulaf Kasesi İlavesi", 0.60, 0.60, 0.60, 0.60, 0.60, 0.0, "LUTEAL")
+    )
+
+    private val dairyVariants = listOf(
+        Variant("Standart Porsiyon", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "FOLLICULAR"),
+        Variant("Küçük / Yarım Porsiyon", 0.55, 0.55, 0.55, 0.55, 0.55),
+        Variant("Büyük Porsiyon", 1.45, 1.45, 1.45, 1.45, 1.45),
+        Variant("Tek Dilim / Kaşık", 0.70, 0.70, 0.70, 0.70, 0.70),
+        Variant("2 Porsiyon", 2.00, 2.00, 2.00, 2.00, 2.00),
+        Variant("Tam Yağlı", 1.0, 1.12, 0.98, 1.0, 1.25, 0.0, "MENSTRUAL"),
+        Variant("Yarım Yağlı", 1.0, 0.88, 1.02, 1.0, 0.72, 0.0, "FOLLICULAR"),
+        Variant("Yağsız / Light", 1.0, 0.68, 1.08, 1.02, 0.25, 0.0, "OVULATION"),
+        Variant("Laktozsuz", 1.0, 0.98, 1.0, 0.96, 1.0, 0.0, "FOLLICULAR"),
+        Variant("Organik / Doğal", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("Az Tuzlu", 1.0, 0.99, 1.0, 1.0, 0.98, 0.0, "OVULATION"),
+        Variant("Probiyotik / Fermente", 1.0, 1.0, 1.04, 0.96, 1.0, 0.0, "MENSTRUAL"),
+        Variant("Köy / Çiftlik Usulü", 1.0, 1.08, 1.02, 1.0, 1.16, 0.0, "LUTEAL"),
+        Variant("Yüksek Proteinli", 1.0, 1.04, 1.38, 0.90, 0.78, 0.0, "OVULATION"),
+        Variant("Dilimlenmiş / Rendelenmiş", 0.80, 0.80, 0.80, 0.80, 0.80),
+        Variant("Kahvaltılık Eşlikli", 1.15, 1.15, 1.15, 1.15, 1.15, 0.0, "FOLLICULAR")
+    )
+
+    private val snackVariants = listOf(
+        Variant("Standart Porsiyon", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "LUTEAL"),
+        Variant("Küçük / Tek Tadımlık", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("Büyük Porsiyon", 1.50, 1.50, 1.50, 1.50, 1.50),
+        Variant("Ara Öğün Mini Paket", 0.75, 0.75, 0.75, 0.75, 0.75),
+        Variant("Paylaşımlık Büyük Boy", 2.00, 2.00, 2.00, 2.00, 2.00),
+        Variant("Şekersiz / Stevialı", 1.0, 0.78, 1.02, 0.65, 0.90, 0.8, "OVULATION"),
+        Variant("Az Yağlı / Fırınlanmış", 1.0, 0.82, 1.04, 1.06, 0.55, 0.4, "FOLLICULAR"),
+        Variant("Tam Tahıllı", 1.0, 0.96, 1.08, 0.94, 0.90, 1.8, "LUTEAL"),
+        Variant("Glutensiz", 1.0, 0.98, 0.96, 0.98, 0.98, 0.4, "OVULATION"),
+        Variant("Vegan / Bitkisel", 1.0, 0.94, 0.95, 1.02, 0.90, 0.6, "FOLLICULAR"),
+        Variant("Yüksek Proteinli", 1.0, 1.02, 1.65, 0.82, 0.84, 1.0, "OVULATION"),
+        Variant("Tuzsuz / Sade", 1.0, 0.98, 1.0, 1.0, 0.96, 0.0, "MENSTRUAL"),
+        Variant("Bitter / Yoğun", 1.0, 1.02, 1.08, 0.86, 1.12, 1.2, "MENSTRUAL"),
+        Variant("Baharatlı", 1.0, 1.01, 1.0, 1.02, 1.0),
+        Variant("Ev Yapımı", 1.0, 0.88, 1.06, 0.92, 0.80, 0.6, "FOLLICULAR"),
+        Variant("Diyet / Fit Seçenek", 0.90, 0.76, 1.12, 0.84, 0.64, 1.4, "OVULATION")
+    )
+
+    private val condimentVariants = listOf(
+        Variant("1 Yemek Kaşığı (Standart)", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "MENSTRUAL"),
+        Variant("1 Çay Kaşığı", 0.35, 0.35, 0.35, 0.35, 0.35),
+        Variant("1 Tatlı Kaşığı", 0.60, 0.60, 0.60, 0.60, 0.60),
+        Variant("2 Yemek Kaşığı", 2.00, 2.00, 2.00, 2.00, 2.00),
+        Variant("Yarım Porsiyon", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("3 Yemek Kaşığı", 3.00, 3.00, 3.00, 3.00, 3.00),
+        Variant("Organik / Doğal", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("Soğuk Sıkım / Sızma", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "MENSTRUAL"),
+        Variant("Şekersiz / İlavesiz", 1.0, 0.80, 1.0, 0.58, 1.0, 0.2, "OVULATION"),
+        Variant("Light / Az Yağlı", 1.0, 0.58, 1.0, 1.08, 0.42, 0.0, "FOLLICULAR"),
+        Variant("Az Tuzlu", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "OVULATION"),
+        Variant("Ev Yapımı", 1.0, 0.94, 1.0, 0.92, 0.95, 0.2, "FOLLICULAR"),
+        Variant("Vegan", 1.0, 0.96, 1.0, 1.0, 0.95),
+        Variant("Glutensiz", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("Baharatlı / Acılı", 1.0, 1.01, 1.0, 1.02, 1.0),
+        Variant("Salata Sosu Olarak", 1.25, 1.25, 1.25, 1.25, 1.25, 0.0, "OVULATION")
+    )
+
+    private val pantryGrainVariants = listOf(
+        Variant("Standart Porsiyon", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "LUTEAL"),
+        Variant("Yarım Porsiyon", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("Büyük Porsiyon", 1.45, 1.45, 1.45, 1.45, 1.45),
+        Variant("Küçük Ölçü (30 g)", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("Büyük Ölçü (100 g)", 1.65, 1.65, 1.65, 1.65, 1.65),
+        Variant("Tam Tahıllı / Kepekli", 1.0, 0.96, 1.06, 0.94, 1.04, 2.2, "LUTEAL"),
+        Variant("Organik / Yerli", 1.0, 1.0, 1.0, 1.0, 1.0, 0.2, "FOLLICULAR"),
+        Variant("Glutensiz", 1.0, 0.98, 0.98, 0.98, 0.98, 0.6, "OVULATION"),
+        Variant("Tuzsuz / Sade", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "MENSTRUAL"),
+        Variant("Haşlanmış / Pişmiş", 1.50, 1.0, 1.0, 1.0, 1.0, 0.0, "FOLLICULAR"),
+        Variant("Buharda Pişmiş", 1.40, 0.98, 1.0, 0.98, 0.96, 0.2, "FOLLICULAR"),
+        Variant("Filizlendirilmiş", 1.10, 0.96, 1.10, 0.92, 1.0, 1.4, "OVULATION"),
+        Variant("Zeytinyağlı Hazırlık", 1.08, 1.20, 1.0, 1.0, 1.65, 0.3, "MENSTRUAL"),
+        Variant("Yüksek Lifli", 1.0, 0.94, 1.04, 0.90, 0.98, 3.0, "LUTEAL"),
+        Variant("Salataya İlave", 0.65, 0.65, 0.65, 0.65, 0.65, 0.0, "OVULATION"),
+        Variant("Çorbaya İlave", 0.45, 0.45, 0.45, 0.45, 0.45, 0.0, "MENSTRUAL")
+    )
+
+    private val deliSupplementVariants = listOf(
+        Variant("Standart Porsiyon", 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, "OVULATION"),
+        Variant("Yarım Porsiyon", 0.50, 0.50, 0.50, 0.50, 0.50),
+        Variant("Büyük Porsiyon", 1.50, 1.50, 1.50, 1.50, 1.50),
+        Variant("Küçük Ölçü", 0.65, 0.65, 0.65, 0.65, 0.65),
+        Variant("Çift Porsiyon", 2.00, 2.00, 2.00, 2.00, 2.00),
+        Variant("Az Tuzlu", 1.0, 0.99, 1.0, 1.0, 0.98, 0.0, "MENSTRUAL"),
+        Variant("Yağsız / Light", 1.0, 0.78, 1.12, 0.96, 0.48, 0.0, "OVULATION"),
+        Variant("Şekersiz / Doğal", 1.0, 0.92, 1.04, 0.72, 0.96, 0.2, "FOLLICULAR"),
+        Variant("Katkısız / Ev Usulü", 1.0, 0.98, 1.02, 0.94, 0.96, 0.0, "FOLLICULAR"),
+        Variant("Yüksek Proteinli", 1.0, 1.06, 1.32, 0.92, 0.88, 0.0, "OVULATION"),
+        Variant("Glutensiz", 1.0, 1.0, 1.0, 0.98, 1.0),
+        Variant("Laktozsuz", 1.0, 0.98, 1.0, 0.94, 0.98),
+        Variant("Organik", 1.0, 1.0, 1.0, 1.0, 1.0),
+        Variant("Süt İle Hazırlanmış", 1.30, 1.32, 1.24, 1.36, 1.18, 0.0, "LUTEAL"),
+        Variant("Sandviç / Kahvaltı Eşlikli", 0.80, 0.80, 0.80, 0.80, 0.80, 0.0, "FOLLICULAR"),
+        Variant("Antrenman Sonrası", 1.20, 1.20, 1.25, 1.10, 1.05, 0.0, "OVULATION")
     )
 
     private fun buildBaseCatalog(): List<BaseDish> {
@@ -979,13 +1131,150 @@ object FoodDatabaseSeeder {
             Triple("Ev Yapımı Ayran (Naneli)", "bardak", intArrayOf(250, 88, 48, 66, 44, 2))
         )
 
+        // 15. KAHVALTILIKLAR — TÜRK & DÜNYA (56 base items -> 896 rows)
+        add("Türk", "Kahvaltılık", "FOLLICULAR",
+            Triple("Tam Yağlı Ezine Peynir", "dilim", intArrayOf(40, 118, 72, 12, 92, 0)),
+            Triple("Tulum Peyniri", "porsiyon", intArrayOf(40, 132, 82, 10, 104, 0)),
+            Triple("Çeçil Peyniri", "porsiyon", intArrayOf(40, 102, 108, 14, 58, 0)),
+            Triple("Dil Peyniri", "porsiyon", intArrayOf(40, 112, 88, 12, 80, 0)),
+            Triple("Hellim Peyniri (Izgara)", "2 dilim", intArrayOf(60, 192, 128, 14, 148, 0)),
+            Triple("Labne Peynir", "2 yk", intArrayOf(40, 88, 28, 16, 78, 0)),
+            Triple("Krem Peynir", "2 yk", intArrayOf(35, 98, 22, 18, 90, 0)),
+            Triple("Örgü Peynir", "porsiyon", intArrayOf(40, 110, 86, 12, 78, 0)),
+            Triple("Sahanda Yumurta (Tereyağlı)", "2 adet", intArrayOf(120, 215, 132, 12, 174, 0)),
+            Triple("Çırpılmış Yumurta", "porsiyon", intArrayOf(130, 198, 134, 18, 152, 0)),
+            Triple("Poşe Yumurta", "2 adet", intArrayOf(110, 148, 126, 10, 102, 0)),
+            Triple("Mantarlı Omlet", "porsiyon", intArrayOf(180, 235, 154, 48, 172, 16)),
+            Triple("Kaşarlı Omlet", "porsiyon", intArrayOf(170, 295, 192, 22, 228, 2)),
+            Triple("Ispanaklı Omlet", "porsiyon", intArrayOf(185, 228, 158, 42, 164, 22)),
+            Triple("Karışık Omlet", "porsiyon", intArrayOf(210, 325, 212, 68, 236, 16)),
+            Triple("Soğanlı Menemen", "porsiyon", intArrayOf(230, 255, 128, 138, 166, 32)),
+            Triple("Kavurmalı Menemen", "porsiyon", intArrayOf(250, 385, 245, 118, 268, 24)),
+            Triple("Sosisli Yumurta", "porsiyon", intArrayOf(165, 345, 178, 38, 286, 2)),
+            Triple("Patatesli Yumurta", "porsiyon", intArrayOf(200, 285, 132, 215, 162, 26)),
+            Triple("Siyah Zeytin", "10 adet", intArrayOf(40, 62, 6, 18, 58, 12)),
+            Triple("Yeşil Zeytin (Çizik)", "10 adet", intArrayOf(40, 56, 5, 14, 54, 11)),
+            Triple("Tahin & Pekmez Karışımı", "2 yk", intArrayOf(40, 165, 32, 195, 86, 16)),
+            Triple("Çiçek Balı", "1 yk", intArrayOf(21, 64, 1, 172, 0, 0)),
+            Triple("Çilek Reçeli", "1 yk", intArrayOf(22, 56, 2, 144, 0, 3)),
+            Triple("Vişne Reçeli", "1 yk", intArrayOf(22, 58, 2, 148, 0, 2)),
+            Triple("Kayısı Reçeli", "1 yk", intArrayOf(22, 55, 2, 142, 0, 4)),
+            Triple("Fındık Kreması (Kakaolu)", "1 yk", intArrayOf(20, 108, 13, 114, 64, 7)),
+            Triple("Acuka (Cevizli)", "2 yk", intArrayOf(40, 122, 24, 68, 96, 18)),
+            Triple("Kahvaltılık Tereyağı", "1 tk", intArrayOf(10, 74, 1, 0, 82, 0)),
+            Triple("Süt Kaymağı", "1 yk", intArrayOf(20, 92, 6, 8, 96, 0)),
+            Triple("Söğüş Kahvaltı Tabağı", "tabak", intArrayOf(220, 68, 22, 104, 18, 36)),
+            Triple("Kaşarlı Tost", "adet", intArrayOf(130, 315, 148, 324, 138, 22)),
+            Triple("Karışık Tost", "adet", intArrayOf(155, 385, 178, 342, 196, 22)),
+            Triple("Sucuklu Kaşarlı Tost", "adet", intArrayOf(165, 425, 196, 336, 232, 22)),
+            Triple("Ayvalık Tostu", "adet", intArrayOf(260, 615, 255, 580, 312, 34)),
+            Triple("Dereotlu Poğaça", "adet", intArrayOf(85, 298, 76, 318, 152, 18)),
+            Triple("Zeytinli Poğaça", "adet", intArrayOf(85, 305, 68, 334, 158, 22)),
+            Triple("Küt Böreği", "porsiyon", intArrayOf(170, 465, 92, 542, 228, 18)),
+            Triple("Sigara Böreği", "3 adet", intArrayOf(110, 310, 112, 286, 168, 14)),
+            Triple("Paçanga Böreği", "adet", intArrayOf(140, 395, 158, 318, 224, 16)),
+            Triple("Ev Yapımı Pişi", "2 adet", intArrayOf(120, 345, 76, 412, 168, 18))
+        )
+        add("Dünya & Temel", "Kahvaltılık", "FOLLICULAR",
+            Triple("Avokadolu Ekşi Maya Tost", "dilim", intArrayOf(140, 265, 72, 268, 148, 62)),
+            Triple("Fıstık Ezmeli Muzlu Tost", "dilim", intArrayOf(150, 295, 86, 395, 118, 54)),
+            Triple("Klasik Pankek", "3 adet", intArrayOf(150, 335, 88, 512, 108, 18)),
+            Triple("Proteinli Yulaf Pankek", "3 adet", intArrayOf(170, 295, 212, 345, 82, 42)),
+            Triple("Belçika Waffle", "adet", intArrayOf(130, 395, 78, 542, 164, 18)),
+            Triple("Fransız Tostu (Yumurtalı Ekmek)", "2 dilim", intArrayOf(160, 345, 126, 385, 158, 22)),
+            Triple("Klasik Yulaf Lapası", "kase", intArrayOf(260, 255, 98, 412, 62, 46)),
+            Triple("Ballı Muzlu Yulaf Lapası", "kase", intArrayOf(290, 325, 108, 568, 66, 54)),
+            Triple("Çilekli Granola Kase", "kase", intArrayOf(230, 315, 102, 445, 114, 48)),
+            Triple("Mısır Gevreği (Sütlü)", "kase", intArrayOf(240, 225, 82, 398, 44, 14)),
+            Triple("Sade Kruvasan", "adet", intArrayOf(70, 285, 58, 312, 152, 14)),
+            Triple("Çikolatalı Kruvasan", "adet", intArrayOf(85, 355, 68, 395, 188, 22)),
+            Triple("İngiliz Kahvaltı Tabağı", "tabak", intArrayOf(360, 625, 305, 412, 378, 58)),
+            Triple("Eggs Benedict", "porsiyon", intArrayOf(240, 485, 235, 265, 318, 16)),
+            Triple("Tropikal Smoothie Bowl", "kase", intArrayOf(260, 275, 74, 465, 72, 64)),
+            Triple("Chia Meyve Pudingi", "kavanoz", intArrayOf(220, 245, 82, 268, 118, 74))
+        )
+
+        // 16. EKMEK, EV YEMEKLERİ, SOKAK LEZZETLERİ, MEYVELER & EK İÇECEKLER (58 base items -> 928 rows)
+        add("Türk", "Ekmek & Hamur", "LUTEAL",
+            Triple("Bazlama", "adet", intArrayOf(120, 315, 92, 625, 28, 32)),
+            Triple("Lavaş Ekmeği", "adet", intArrayOf(70, 198, 62, 395, 16, 22)),
+            Triple("Yufka Ekmeği", "adet", intArrayOf(90, 245, 72, 495, 18, 24)),
+            Triple("Tam Buğday Somun", "dilim", intArrayOf(40, 98, 42, 178, 12, 28)),
+            Triple("Çavdar Ekmeği", "dilim", intArrayOf(40, 102, 34, 192, 10, 32)),
+            Triple("Kepekli Ekmek", "dilim", intArrayOf(35, 84, 34, 152, 10, 26)),
+            Triple("Siyez Ekmeği", "dilim", intArrayOf(45, 112, 48, 204, 12, 30)),
+            Triple("Taş Fırın Köy Ekmeği", "dilim", intArrayOf(50, 128, 42, 248, 12, 22)),
+            Triple("Ramazan Pidesi", "dilim", intArrayOf(65, 178, 54, 345, 18, 14)),
+            Triple("Sandviç Ekmeği", "adet", intArrayOf(75, 208, 68, 385, 28, 16)),
+            Triple("Tam Buğday Galeta", "3 adet", intArrayOf(36, 138, 44, 248, 22, 28)),
+            Triple("Kıymalı Ev Böreği", "dilim", intArrayOf(160, 395, 152, 385, 198, 20))
+        )
+        add("Türk", "Ana Yemek", "LUTEAL",
+            Triple("Fırın Makarna", "porsiyon", intArrayOf(250, 415, 158, 512, 162, 22)),
+            Triple("Kıymalı Makarna", "porsiyon", intArrayOf(260, 425, 212, 505, 154, 28)),
+            Triple("Salçalı Makarna", "porsiyon", intArrayOf(240, 325, 98, 548, 72, 28)),
+            Triple("Zeytinyağlı Kabak Yemeği", "porsiyon", intArrayOf(210, 148, 28, 138, 86, 38)),
+            Triple("Zeytinyağlı Pırasa", "porsiyon", intArrayOf(210, 162, 26, 188, 82, 46)),
+            Triple("Pirinçli Ispanak Yemeği", "porsiyon", intArrayOf(220, 165, 58, 172, 78, 44)),
+            Triple("Zeytinyağlı Bezelye", "porsiyon", intArrayOf(220, 195, 88, 255, 68, 68)),
+            Triple("Sebzeli Türlü", "porsiyon", intArrayOf(230, 185, 48, 195, 94, 52)),
+            Triple("Etli Türlü", "porsiyon", intArrayOf(250, 295, 195, 182, 158, 48)),
+            Triple("Etli Patates Yemeği", "porsiyon", intArrayOf(250, 285, 168, 268, 122, 34)),
+            Triple("Tavuk Sote", "porsiyon", intArrayOf(220, 285, 315, 92, 134, 22)),
+            Triple("Mantar Sote", "porsiyon", intArrayOf(200, 168, 68, 118, 108, 32)),
+            Triple("Edirne Ciğer Tava", "porsiyon", intArrayOf(180, 385, 295, 142, 232, 8)),
+            Triple("Kuru Köfte & Patates", "porsiyon", intArrayOf(240, 445, 255, 295, 248, 28)),
+            Triple("Müceddere (Mercimekli Pilav)", "porsiyon", intArrayOf(220, 285, 108, 448, 68, 68)),
+            Triple("Fırında Kaşarlı Mantar", "porsiyon", intArrayOf(180, 235, 148, 68, 168, 24))
+        )
+        add("Türk", "Sokak Lezzeti", "LUTEAL",
+            Triple("Karışık Kumpir", "adet", intArrayOf(420, 685, 192, 765, 342, 68)),
+            Triple("Kokoreç (Yarım Ekmek)", "adet", intArrayOf(230, 565, 275, 445, 312, 24)),
+            Triple("Midye Dolma", "6 adet", intArrayOf(150, 245, 142, 295, 76, 12)),
+            Triple("Islak Hamburger", "adet", intArrayOf(170, 365, 158, 385, 164, 18)),
+            Triple("Tavuk Burger", "adet", intArrayOf(210, 445, 245, 412, 204, 22)),
+            Triple("Çiğ Börek (Eskişehir)", "2 adet", intArrayOf(190, 485, 178, 442, 268, 20)),
+            Triple("Balık Ekmek (Uskumru)", "adet", intArrayOf(260, 495, 295, 468, 212, 28)),
+            Triple("Patates Kızartması", "porsiyon", intArrayOf(150, 415, 48, 524, 208, 42)),
+            Triple("Soğan Halkası", "6 adet", intArrayOf(120, 345, 46, 385, 192, 24)),
+            Triple("Tavuk Nugget", "6 adet", intArrayOf(130, 325, 195, 218, 178, 10)),
+            Triple("İzmir Boyoz", "adet", intArrayOf(90, 325, 68, 358, 172, 16)),
+            Triple("İzmir Gevrek", "adet", intArrayOf(100, 288, 92, 536, 40, 30))
+        )
+        add("Dünya & Temel", "Temel & Meyve", "OVULATION",
+            Triple("Yeşil Erik", "porsiyon", intArrayOf(130, 58, 9, 146, 3, 22)),
+            Triple("Taze Kayısı", "3 adet", intArrayOf(120, 58, 17, 134, 5, 24)),
+            Triple("Nektarin", "orta boy", intArrayOf(145, 64, 15, 154, 4, 25)),
+            Triple("Ayva", "orta boy", intArrayOf(180, 102, 7, 274, 2, 34)),
+            Triple("Cennet Hurması", "orta boy", intArrayOf(165, 116, 10, 308, 3, 59)),
+            Triple("Karadut", "kase", intArrayOf(130, 56, 19, 128, 5, 22)),
+            Triple("Vişne", "kase", intArrayOf(135, 68, 14, 165, 4, 22)),
+            Triple("Kırkağaç Kavunu", "dilim", intArrayOf(220, 76, 16, 186, 4, 18)),
+            Triple("Siyah Üzüm", "kase", intArrayOf(150, 108, 11, 278, 3, 16)),
+            Triple("Taze Hindistan Cevizi", "porsiyon", intArrayOf(50, 178, 17, 76, 168, 45))
+        )
+        add("Dünya & Temel", "İçecek", "MENSTRUAL",
+            Triple("Iced Latte", "bardak", intArrayOf(300, 128, 76, 122, 48, 0)),
+            Triple("Iced Americano", "bardak", intArrayOf(300, 10, 2, 12, 0, 0)),
+            Triple("Türk Kahvesi (Orta Şekerli)", "fincan", intArrayOf(70, 26, 2, 62, 0, 0)),
+            Triple("Ev Yapımı Limonata", "bardak", intArrayOf(250, 96, 4, 242, 0, 4)),
+            Triple("Kuşburnu Çayı", "kupa", intArrayOf(250, 12, 1, 28, 0, 2)),
+            Triple("Nane Limon Çayı", "kupa", intArrayOf(250, 8, 1, 18, 0, 2)),
+            Triple("Meyveli Kefir", "bardak", intArrayOf(220, 158, 68, 212, 52, 8)),
+            Triple("Şeftalili Soğuk Çay", "bardak", intArrayOf(250, 78, 0, 196, 0, 0))
+        )
+
+        NonMealFoodCatalog.appendTo { cuisine, category, phase, items ->
+            add(cuisine, category, phase, *items)
+        }
+
         return list
     }
 
     fun seedIfEmpty(db: SupportSQLiteDatabase) {
         val cursor = db.query("SELECT COUNT(*) FROM foods")
         val existing = cursor.use { if (it.moveToFirst()) it.getInt(0) else 0 }
-        if (existing >= 10_000) return
+        if (existing >= 17_000) return
 
         val bases = buildBaseCatalog()
         db.beginTransaction()
@@ -1004,19 +1293,27 @@ object FoodDatabaseSeeder {
 
             for (base in bases) {
                 val variants = when {
+                    base.category.contains("Kahvaltı") -> breakfastVariants
                     base.category.contains("Çorba") -> soupVariants
                     base.category.contains("Salata") || base.category.contains("Meze") -> saladVariants
                     base.category.contains("Tatlı") -> sweetVariants
                     base.category.contains("İçecek") -> drinkVariants
-                    base.category.contains("Temel") || base.category.contains("Protein") || base.category.contains("Kuruyemiş") -> basicVariants
+                    base.category.contains("Kuruyemiş") || base.category.contains("Tohum") -> nutSeedVariants
+                    base.category.contains("Süt & Peynir") -> dairyVariants
+                    base.category.contains("Atıştırmalık") || base.category.contains("Bisküvi") -> snackVariants
+                    base.category.contains("Yağ") || base.category.contains("Sos") || base.category.contains("Baharat") -> condimentVariants
+                    base.category.contains("Bakliyat") || base.category.contains("Tahıl") -> pantryGrainVariants
+                    base.category.contains("Şarküteri") || base.category.contains("Konserve") || base.category.contains("Takviye") -> deliSupplementVariants
+                    base.category.contains("Meyve") || base.category.contains("Sebze") -> produceVariants
+                    base.category.contains("Temel") || base.category.contains("Protein") -> basicVariants
                     else -> mainDishVariants
                 }
 
                 for ((index, v) in variants.withIndex()) {
                     val fullName = "${base.name} — ${v.suffix}"
                     val norm = HealthCalculators.normalizeTurkishSearch("$fullName ${base.cuisine} ${base.category}")
-                    val grams = (base.grams * v.gramMult).roundToInt().coerceAtLeast(10)
-                    val kcal = (base.kcal * v.kcalMult).roundToInt().coerceAtLeast(2)
+                    val grams = (base.grams * v.gramMult).roundToInt().coerceAtLeast(1)
+                    val kcal = if (base.kcal == 0) 0 else (base.kcal * v.kcalMult).roundToInt().coerceAtLeast(1)
                     val p = ((base.protein * v.pMult) * 10).roundToInt() / 10.0
                     val c = ((base.carbs * v.cMult) * 10).roundToInt() / 10.0
                     val f = ((base.fat * v.fMult) * 10).roundToInt() / 10.0

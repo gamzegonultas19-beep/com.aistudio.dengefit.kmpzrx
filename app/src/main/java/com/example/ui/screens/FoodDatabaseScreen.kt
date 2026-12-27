@@ -24,8 +24,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +47,11 @@ import com.example.data.model.FoodItem
 import com.example.data.model.StaticCatalogs
 import com.example.data.repository.CalorieFilter
 import com.example.domain.CyclePhase
+import com.example.domain.HealthCalculators
 import com.example.domain.MealType
-import com.example.ui.components.AddCustomFoodSheet
+import com.example.domain.NutritionEstimate
+import com.example.ui.components.CustomFoodEditorSheet
+import com.example.ui.components.CustomFoodFormData
 import com.example.ui.components.FoodPortionSheet
 import com.example.ui.components.formatNumberTr
 import com.example.ui.components.phaseColor
@@ -64,11 +67,17 @@ fun FoodDatabaseScreen(
     onCuisineChange: (String) -> Unit,
     onFilterChange: (CalorieFilter) -> Unit,
     onCyclePhaseChange: (String) -> Unit,
+    onOnlyCustomChange: (Boolean) -> Unit,
     onLogFood: (FoodItem, MealType, Float) -> Unit,
-    onAddCustomFood: (String, String, String, Int, Int, Float, Float, Float, Float, String) -> Unit,
+    onLogFoodCustomValues: (FoodItem, MealType, String, Int, Float, Float, Float, Float, Float) -> Unit,
+    onAddCustomFood: (CustomFoodFormData) -> Unit,
+    onUpdateCustomFood: (FoodItem) -> Unit,
+    onDeleteCustomFood: (Long) -> Unit,
+    onEstimateNutrition: (suspend (String) -> NutritionEstimate?)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedFood by remember { mutableStateOf<FoodItem?>(null) }
+    var editingCustomFood by remember { mutableStateOf<FoodItem?>(null) }
     var activeMeal by remember { mutableStateOf(MealType.LUNCH) }
     var showAddCustom by remember { mutableStateOf(false) }
 
@@ -93,11 +102,14 @@ fun FoodDatabaseScreen(
                             )
                         }
                     }
-                    FilledTonalIconButton(
+                    FilledTonalButton(
                         onClick = { showAddCustom = true },
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                         modifier = Modifier.testTag("add_custom_food_button")
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Özel besin ekle")
+                        Icon(Icons.Rounded.Add, contentDescription = "Özel besin ekle", modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Besin Ekle")
                     }
                 }
 
@@ -107,7 +119,7 @@ fun FoodDatabaseScreen(
                 OutlinedTextField(
                     value = query.query,
                     onValueChange = onQueryChange,
-                    placeholder = { Text("Yemek, kültür veya malzeme ara (örn. mantı, sushi)") },
+                    placeholder = { Text("Yemek, içecek veya malzeme ara (örn. badem, peynir, mantı)") },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (query.query.isNotEmpty()) {
@@ -147,6 +159,57 @@ fun FoodDatabaseScreen(
                             selected = query.cuisine == c.key,
                             onClick = { onCuisineChange(c.key) },
                             label = { Text("${c.flagEmoji} ${c.label}") }
+                        )
+                    }
+                }
+
+                // Quick food-category selector (matches food category in Room SQLite)
+                val quickCategories = remember {
+                    listOf(
+                        "Tümü" to "",
+                        "Kahvaltılık" to "kahvaltı",
+                        "Çorba" to "çorba",
+                        "Ana Yemek" to "ana yemek",
+                        "Salata" to "salata",
+                        "Meyve" to "meyve",
+                        "Sebze" to "sebze",
+                        "Kuruyemiş" to "kuruyemiş",
+                        "Süt & Peynir" to "peynir",
+                        "Bakliyat" to "bakliyat",
+                        "Atıştırmalık" to "atıştırmalık",
+                        "Sos & Yağ" to "sos",
+                        "Şarküteri" to "şarküteri",
+                        "Takviye" to "takviye",
+                        "Ekmek" to "ekmek",
+                        "Tatlı" to "tatlı",
+                        "Sokak" to "sokak",
+                        "İçecek" to "içecek"
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = query.onlyCustom,
+                        onClick = { onOnlyCustomChange(!query.onlyCustom) },
+                        label = { Text("Özel Besinlerim") },
+                        modifier = Modifier.testTag("category_chip_custom")
+                    )
+                    quickCategories.forEach { (label, keyword) ->
+                        val isSelected = !query.onlyCustom && if (keyword.isEmpty()) {
+                            query.query.isBlank()
+                        } else {
+                            query.query.trim().equals(keyword, ignoreCase = true)
+                        }
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                if (query.onlyCustom) onOnlyCustomChange(false)
+                                onQueryChange(keyword)
+                            },
+                            label = { Text(label) },
+                            modifier = Modifier.testTag("category_chip_${if (keyword.isEmpty()) "all" else keyword}")
                         )
                     }
                 }
@@ -215,14 +278,53 @@ fun FoodDatabaseScreen(
             item = item,
             initialMeal = activeMeal,
             onDismiss = { selectedFood = null },
-            onLog = { meal, portion -> onLogFood(item, meal, portion) }
+            onLog = { meal, portion -> onLogFood(item, meal, portion) },
+            onLogCustomValues = { meal, desc, cal, p, c, f, fib, portion ->
+                onLogFoodCustomValues(item, meal, desc, cal, p, c, f, fib, portion)
+            },
+            onEditCustomFood = { editingCustomFood = it },
+            onDeleteCustomFood = onDeleteCustomFood
         )
     }
 
     if (showAddCustom) {
-        AddCustomFoodSheet(
+        CustomFoodEditorSheet(
+            initialMeal = activeMeal,
+            defaultLogToToday = true,
             onDismiss = { showAddCustom = false },
-            onAdd = onAddCustomFood
+            onSave = onAddCustomFood,
+            onEstimateNutrition = onEstimateNutrition
+        )
+    }
+
+    editingCustomFood?.let { existing ->
+        CustomFoodEditorSheet(
+            existingFood = existing,
+            initialMeal = activeMeal,
+            defaultLogToToday = false,
+            onDismiss = { editingCustomFood = null },
+            onSave = { form ->
+                val norm = HealthCalculators.normalizeTurkishSearch("${form.name} ${form.cuisine} ${form.category}")
+                onUpdateCustomFood(
+                    existing.copy(
+                        name = form.name,
+                        nameNormalized = norm,
+                        cuisine = form.cuisine,
+                        category = form.category,
+                        servingLabel = form.servingLabel,
+                        servingGrams = form.grams,
+                        calories = form.calories,
+                        protein = form.protein,
+                        carbs = form.carbs,
+                        fat = form.fat,
+                        fiber = form.fiber,
+                        cyclePhase = form.cyclePhase,
+                        isCustom = true
+                    )
+                )
+            },
+            onDelete = onDeleteCustomFood,
+            onEstimateNutrition = onEstimateNutrition
         )
     }
 }
@@ -245,14 +347,28 @@ fun FoodRowCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (food.isCustom) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                "Özel",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                            )
+                        }
+                    }
                     Text(
                         food.cuisine,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(" · ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         phase.label,
                         style = MaterialTheme.typography.labelSmall,

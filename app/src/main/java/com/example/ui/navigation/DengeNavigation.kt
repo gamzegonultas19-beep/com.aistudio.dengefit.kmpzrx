@@ -41,10 +41,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.screens.CycleDietScreen
+import com.example.ui.screens.EstimatedWeightScreen
 import com.example.ui.screens.ExerciseScreen
 import com.example.ui.screens.FoodDatabaseScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MetabolismSimulationScreen
+import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SilhouetteScreen
 import com.example.ui.viewmodel.DengeViewModel
 
@@ -76,7 +78,9 @@ fun DengeApp(viewModel: DengeViewModel) {
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var showMetabolismSim by rememberSaveable { mutableIntStateOf(0) } // 0=closed, 1=open
+    var showMetabolismSim by rememberSaveable { mutableIntStateOf(0) } // 0=closed, 1=live/weekly, 2=krebs
+    var showProfileScreen by rememberSaveable { mutableIntStateOf(0) } // 0=closed, 1=open
+    var showWeightEstimator by rememberSaveable { mutableIntStateOf(0) } // 0=closed, 1=open
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(snackbarMessage) {
@@ -93,7 +97,7 @@ fun DengeApp(viewModel: DengeViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
-                if (!useRail && showMetabolismSim == 0) {
+                if (!useRail && showMetabolismSim == 0 && showProfileScreen == 0 && showWeightEstimator == 0) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         dengeTabs.forEachIndexed { idx, tab ->
                             val selected = selectedTab == idx
@@ -115,7 +119,7 @@ fun DengeApp(viewModel: DengeViewModel) {
             }
         ) { innerPadding ->
             Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                if (useRail && showMetabolismSim == 0) {
+                if (useRail && showMetabolismSim == 0 && showProfileScreen == 0 && showWeightEstimator == 0) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.fillMaxHeight()
@@ -141,11 +145,40 @@ fun DengeApp(viewModel: DengeViewModel) {
                 }
 
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    if (showMetabolismSim == 1) {
+                    if (showProfileScreen == 1) {
+                        ProfileScreen(
+                            state = state,
+                            onBack = { showProfileScreen = 0 },
+                            onSaveProfile = { p -> viewModel.updateProfile(p, notify = true) },
+                            onOpenTab = { tab ->
+                                showProfileScreen = 0
+                                selectedTab = tab
+                            },
+                            onOpenMetabolismSim = {
+                                showProfileScreen = 0
+                                showMetabolismSim = 1
+                            },
+                            onOpenKrebsCycle = {
+                                showProfileScreen = 0
+                                showMetabolismSim = 2
+                            },
+                            onOpenWeightEstimator = {
+                                showProfileScreen = 0
+                                showWeightEstimator = 1
+                            }
+                        )
+                    } else if (showWeightEstimator == 1) {
+                        EstimatedWeightScreen(
+                            state = state,
+                            onBack = { showWeightEstimator = 0 },
+                            onSaveProfile = { p -> viewModel.updateProfile(p, notify = true) }
+                        )
+                    } else if (showMetabolismSim > 0) {
                         MetabolismSimulationScreen(
                             state = state,
                             onBack = { showMetabolismSim = 0 },
-                            onApplyWaterGoalMl = { ml -> viewModel.updateWaterGoalOverride(ml) }
+                            onApplyWaterGoalMl = { ml -> viewModel.updateWaterGoalOverride(ml) },
+                            initialSimMode = if (showMetabolismSim == 2) 2 else 0
                         )
                     } else when (selectedTab) {
                         0 -> HomeScreen(
@@ -155,14 +188,36 @@ fun DengeApp(viewModel: DengeViewModel) {
                             onDeleteFoodLog = viewModel::deleteFoodLog,
                             onDeleteExerciseLog = viewModel::deleteExercise,
                             onNavigateToTab = { selectedTab = it },
-                            onOpenMetabolismSim = { showMetabolismSim = 1 }
+                            onOpenMetabolismSim = { showMetabolismSim = 1 },
+                            onOpenKrebsCycle = { showMetabolismSim = 2 },
+                            onOpenWeightEstimator = { showWeightEstimator = 1 },
+                            onOpenProfile = { showProfileScreen = 1 },
+                            onEstimateNutrition = viewModel::estimateNutrition,
+                            onAddCustomFood = { form ->
+                                viewModel.addCustomFood(
+                                    name = form.name,
+                                    cuisine = form.cuisine,
+                                    category = form.category,
+                                    servingLabel = form.servingLabel,
+                                    grams = form.grams,
+                                    calories = form.calories,
+                                    protein = form.protein,
+                                    carbs = form.carbs,
+                                    fat = form.fat,
+                                    fiber = form.fiber,
+                                    cyclePhase = form.cyclePhase,
+                                    logToMeal = form.logToMeal
+                                )
+                            },
+                            onUpdateFoodLog = viewModel::updateFoodLogEntry
                         )
                         1 -> SilhouetteScreen(
                             state = state,
                             draft = bodyDraft,
                             onUpdateDraft = viewModel::updateBodyDraft,
                             onSaveSnapshot = viewModel::saveBodyMeasurementSnapshot,
-                            onDeleteSnapshot = viewModel::deleteMeasurement
+                            onDeleteSnapshot = viewModel::deleteMeasurement,
+                            onUpdateProfile = { p -> viewModel.updateProfile(p, notify = false) }
                         )
                         2 -> FoodDatabaseScreen(
                             totalFoodCount = state.totalFoodCount,
@@ -173,8 +228,28 @@ fun DengeApp(viewModel: DengeViewModel) {
                             onCuisineChange = viewModel::updateFoodCuisine,
                             onFilterChange = viewModel::updateFoodFilter,
                             onCyclePhaseChange = viewModel::updateFoodCyclePhase,
+                            onOnlyCustomChange = viewModel::updateFoodOnlyCustom,
                             onLogFood = viewModel::logFoodItem,
-                            onAddCustomFood = viewModel::addCustomFood
+                            onLogFoodCustomValues = viewModel::logFoodWithCustomValues,
+                            onAddCustomFood = { form ->
+                                viewModel.addCustomFood(
+                                    name = form.name,
+                                    cuisine = form.cuisine,
+                                    category = form.category,
+                                    servingLabel = form.servingLabel,
+                                    grams = form.grams,
+                                    calories = form.calories,
+                                    protein = form.protein,
+                                    carbs = form.carbs,
+                                    fat = form.fat,
+                                    fiber = form.fiber,
+                                    cyclePhase = form.cyclePhase,
+                                    logToMeal = form.logToMeal
+                                )
+                            },
+                            onUpdateCustomFood = viewModel::updateCustomFood,
+                            onDeleteCustomFood = viewModel::deleteCustomFood,
+                            onEstimateNutrition = viewModel::estimateNutrition
                         )
                         3 -> CycleDietScreen(
                             state = state,

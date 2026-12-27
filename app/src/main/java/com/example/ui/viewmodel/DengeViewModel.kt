@@ -22,6 +22,7 @@ import com.example.domain.Gender
 import com.example.domain.GoalMode
 import com.example.domain.HealthCalculators
 import com.example.domain.MealType
+import com.example.domain.NutritionEstimate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,7 +46,8 @@ data class FoodQueryParams(
     val query: String = "",
     val cuisine: String = "Tümü",
     val cyclePhase: String = "ALL",
-    val filter: CalorieFilter = CalorieFilter.ALL
+    val filter: CalorieFilter = CalorieFilter.ALL,
+    val onlyCustom: Boolean = false
 )
 
 data class CycleFoodQueryParams(
@@ -57,6 +59,7 @@ data class CycleFoodQueryParams(
 data class DengeUiState(
     val isDbReady: Boolean = false,
     val totalFoodCount: Int = 0,
+    val customFoodCount: Int = 0,
     val profile: UserProfile = UserProfile(),
     val cycleSettings: CycleSettings = CycleSettings(),
     val activePhase: CyclePhase = CyclePhase.FOLLICULAR,
@@ -101,13 +104,13 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
 
     val searchResults: StateFlow<List<FoodItem>> = _foodQuery
         .flatMapLatest { p ->
-            repository.searchFoods(p.query, p.cuisine, p.cyclePhase, p.filter, limit = 100)
+            repository.searchFoods(p.query, p.cuisine, p.cyclePhase, p.filter, p.onlyCustom, limit = 100)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val matchingFoodCount: StateFlow<Int> = _foodQuery
         .flatMapLatest { p ->
-            repository.countMatchingFoods(p.query, p.cuisine, p.cyclePhase, p.filter)
+            repository.countMatchingFoods(p.query, p.cuisine, p.cyclePhase, p.filter, p.onlyCustom)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
@@ -136,24 +139,25 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
         combine(
             _isDbReady,
             repository.totalFoodCount,
+            repository.customFoodCount,
             repository.profile,
-            repository.cycleSettings,
-            repository.phaseFoodCounts
-        ) { ready, count, profile, cycle, phaseCounts ->
-            Tuple5(ready, count, profile ?: UserProfile(), cycle ?: CycleSettings(), phaseCounts)
+            repository.cycleSettings
+        ) { ready, count, customCount, profile, cycle ->
+            Tuple5(ready, count, customCount, profile ?: UserProfile(), cycle ?: CycleSettings())
         },
         combine(
+            repository.phaseFoodCounts,
             repository.observeFoodLogs(todayKey),
             repository.observeWater(todayKey),
             repository.observeExercises(todayKey),
-            repository.observeWeeklyBurns(last7Days),
-            repository.measurements
-        ) { logs, water, exercises, burns, measurements ->
-            Tuple5(logs, water?.amountMl ?: 0, exercises, burns, measurements)
-        }
-    ) { top, bottom ->
-        val (ready, totalCount, profile, cycle, phaseCounts) = top
-        val (foodLogs, waterMl, exerciseLogs, weeklyBurns, measurements) = bottom
+            repository.observeWeeklyBurns(last7Days)
+        ) { phaseCounts, logs, water, exercises, burns ->
+            Tuple5(phaseCounts, logs, water?.amountMl ?: 0, exercises, burns)
+        },
+        repository.measurements
+    ) { top, bottom, measurements ->
+        val (ready, totalCount, customCount, profile, cycle) = top
+        val (phaseCounts, foodLogs, waterMl, exerciseLogs, weeklyBurns) = bottom
 
         if (!draftInitializedFromDb && measurements.isNotEmpty()) {
             val latest = measurements.first()
@@ -192,6 +196,7 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
         DengeUiState(
             isDbReady = ready,
             totalFoodCount = totalCount,
+            customFoodCount = customCount,
             profile = profile,
             cycleSettings = cycle,
             activePhase = phase,
@@ -225,10 +230,12 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
     }
 
     // --- Profile & Water ---
-    fun updateProfile(profile: UserProfile) {
+    fun updateProfile(profile: UserProfile, notify: Boolean = true) {
         viewModelScope.launch {
             repository.saveProfile(profile)
-            _snackbarMessage.value = "Profil ve günlük kalori hedefi güncellendi"
+            if (notify) {
+                _snackbarMessage.value = "Profil ve günlük kalori hedefi güncellendi"
+            }
         }
     }
 
@@ -262,6 +269,10 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
 
     fun updateFoodCyclePhase(phaseKey: String) {
         _foodQuery.value = _foodQuery.value.copy(cyclePhase = phaseKey)
+    }
+
+    fun updateFoodOnlyCustom(onlyCustom: Boolean) {
+        _foodQuery.value = _foodQuery.value.copy(onlyCustom = onlyCustom)
     }
 
     fun logFoodItem(item: FoodItem, mealType: MealType, portionMultiplier: Float) {
@@ -306,6 +317,54 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
         }
     }
 
+    fun logFoodWithCustomValues(
+        item: FoodItem,
+        mealType: MealType,
+        servingDescription: String,
+        calories: Int,
+        protein: Float,
+        carbs: Float,
+        fat: Float,
+        fiber: Float,
+        portionMultiplier: Float = 1f
+    ) {
+        viewModelScope.launch {
+            val safeCal = calories.coerceAtLeast(0)
+            repository.logFood(
+                FoodLogEntry(
+                    dateKey = todayKey,
+                    mealType = mealType.key,
+                    foodName = item.name,
+                    cuisine = item.cuisine,
+                    servingDescription = servingDescription.ifBlank { item.servingLabel },
+                    portionMultiplier = portionMultiplier,
+                    calories = safeCal,
+                    protein = protein.coerceAtLeast(0f),
+                    carbs = carbs.coerceAtLeast(0f),
+                    fat = fat.coerceAtLeast(0f),
+                    fiber = fiber.coerceAtLeast(0f)
+                )
+            )
+            _snackbarMessage.value = "${item.name.substringBefore(" —")} ${mealType.label.lowercase()} öğününe eklendi ($safeCal kcal)"
+        }
+    }
+
+    fun updateFoodLogEntry(entry: FoodLogEntry) {
+        viewModelScope.launch {
+            repository.logFood(
+                entry.copy(
+                    foodName = entry.foodName.trim().ifBlank { "Özel Besin" },
+                    calories = entry.calories.coerceAtLeast(0),
+                    protein = entry.protein.coerceAtLeast(0f),
+                    carbs = entry.carbs.coerceAtLeast(0f),
+                    fat = entry.fat.coerceAtLeast(0f),
+                    fiber = entry.fiber.coerceAtLeast(0f)
+                )
+            )
+            _snackbarMessage.value = "Öğün değerleri güncellendi (${entry.calories} kcal)"
+        }
+    }
+
     fun deleteFoodLog(id: Long) {
         viewModelScope.launch {
             repository.deleteFoodLog(id)
@@ -316,32 +375,75 @@ class DengeViewModel(private val repository: DengeRepository) : ViewModel() {
         name: String,
         cuisine: String,
         category: String,
+        servingLabel: String,
         grams: Int,
         calories: Int,
         protein: Float,
         carbs: Float,
         fat: Float,
         fiber: Float,
-        cyclePhase: String
+        cyclePhase: String,
+        logToMeal: MealType? = null
     ) {
-        if (name.isBlank() || calories <= 0) return
+        val trimmed = name.trim()
+        if (trimmed.isBlank()) return
+        val safeGrams = grams.coerceAtLeast(1)
+        val safeCalories = calories.coerceAtLeast(0)
+        val safeServing = servingLabel.ifBlank { "1 porsiyon ($safeGrams g)" }
         viewModelScope.launch {
-            repository.addCustomFood(
-                name = name,
+            val saved = repository.addCustomFood(
+                name = trimmed,
                 cuisine = cuisine,
                 category = category,
-                servingLabel = "1 porsiyon ($grams g)",
-                servingGrams = grams,
-                calories = calories,
+                servingLabel = safeServing,
+                servingGrams = safeGrams,
+                calories = safeCalories,
                 protein = protein,
                 carbs = carbs,
                 fat = fat,
                 fiber = fiber,
                 cyclePhase = cyclePhase
             )
-            _snackbarMessage.value = "\"$name\" çevrimdışı veritabanına eklendi"
+            if (logToMeal != null) {
+                repository.logFood(
+                    FoodLogEntry(
+                        dateKey = todayKey,
+                        mealType = logToMeal.key,
+                        foodName = saved.name,
+                        cuisine = saved.cuisine,
+                        servingDescription = saved.servingLabel,
+                        portionMultiplier = 1f,
+                        calories = saved.calories,
+                        protein = saved.protein,
+                        carbs = saved.carbs,
+                        fat = saved.fat,
+                        fiber = saved.fiber
+                    )
+                )
+                _snackbarMessage.value = "\"$trimmed\" kaydedildi ve ${logToMeal.label.lowercase()} öğününe eklendi"
+            } else {
+                _snackbarMessage.value = "\"$trimmed\" çevrimdışı veritabanına eklendi"
+            }
         }
     }
+
+    fun updateCustomFood(item: FoodItem) {
+        if (item.name.isBlank()) return
+        viewModelScope.launch {
+            repository.updateCustomFood(item)
+            _snackbarMessage.value = "\"${item.name.trim()}\" güncellendi"
+        }
+    }
+
+    fun deleteCustomFood(id: Long) {
+        viewModelScope.launch {
+            repository.deleteCustomFood(id)
+            _snackbarMessage.value = "Özel besin silindi"
+        }
+    }
+
+    suspend fun estimateNutrition(rawText: String): NutritionEstimate? =
+        repository.estimateNutrition(rawText)
 
     // --- Cycle Settings & Embedded Food Browser ---
     fun updateCycleDay(newDay: Int) {

@@ -55,6 +55,7 @@ interface DengeDao {
           AND (:minCal = -1 OR calories >= :minCal)
           AND (:maxCal = -1 OR calories <= :maxCal)
           AND (:minProtein = -1 OR protein >= :minProtein)
+          AND (:onlyCustom = 0 OR isCustom = 1)
           AND (:queryNorm = '' OR nameNormalized LIKE '%' || :queryNorm || '%' OR LOWER(cuisine) LIKE '%' || :queryNorm || '%' OR LOWER(category) LIKE '%' || :queryNorm || '%')
         ORDER BY isCustom DESC,
                  CASE WHEN :queryNorm != '' AND nameNormalized LIKE :queryNorm || '%' THEN 0 ELSE 1 END,
@@ -69,6 +70,7 @@ interface DengeDao {
         minCal: Int,
         maxCal: Int,
         minProtein: Float,
+        onlyCustom: Int = 0,
         limit: Int = 80
     ): Flow<List<FoodItem>>
 
@@ -80,6 +82,7 @@ interface DengeDao {
           AND (:minCal = -1 OR calories >= :minCal)
           AND (:maxCal = -1 OR calories <= :maxCal)
           AND (:minProtein = -1 OR protein >= :minProtein)
+          AND (:onlyCustom = 0 OR isCustom = 1)
           AND (:queryNorm = '' OR nameNormalized LIKE '%' || :queryNorm || '%' OR LOWER(cuisine) LIKE '%' || :queryNorm || '%' OR LOWER(category) LIKE '%' || :queryNorm || '%')
         """
     )
@@ -89,11 +92,36 @@ interface DengeDao {
         cyclePhase: String,
         minCal: Int,
         maxCal: Int,
-        minProtein: Float
+        minProtein: Float,
+        onlyCustom: Int = 0
     ): Flow<Int>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFood(item: FoodItem): Long
+
+    @Query("SELECT COUNT(*) FROM foods WHERE isCustom = 1")
+    fun observeCustomFoodCount(): Flow<Int>
+
+    @Query(
+        """
+        SELECT * FROM foods
+        WHERE nameNormalized LIKE '%' || :queryNorm || '%'
+           OR LOWER(category) LIKE '%' || :queryNorm || '%'
+        ORDER BY isCustom DESC,
+                 CASE WHEN nameNormalized LIKE :queryNorm || '%' THEN 0 ELSE 1 END,
+                 CASE
+                   WHEN name LIKE '%Standart%' OR name LIKE '%Klasik%' OR name LIKE '%Orta Boy%' THEN 0
+                   WHEN name LIKE '%2 Avuç%' OR name LIKE '%2 Porsiyon%' OR name LIKE '%Çift%' OR name LIKE '%100 g%' OR name LIKE '%150 g%' OR name LIKE '%200 g%' THEN 2
+                   ELSE 1
+                 END,
+                 LENGTH(name) ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun findFoodsForEstimate(queryNorm: String, limit: Int = 12): List<FoodItem>
+
+    @Query("DELETE FROM foods WHERE id = :id AND isCustom = 1")
+    suspend fun deleteCustomFood(id: Long)
 
     // --- Food Diary ---
     @Query("SELECT * FROM food_logs WHERE dateKey = :dateKey ORDER BY timestamp DESC")

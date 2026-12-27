@@ -28,8 +28,10 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Tune
@@ -63,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.model.FoodLogEntry
 import com.example.data.model.StaticCatalogs
 import com.example.data.model.UserProfile
 import com.example.domain.ActivityLevel
@@ -73,9 +76,12 @@ import com.example.domain.HormoneEnergyModel
 import com.example.domain.MealType
 import com.example.domain.MetabolismParams
 import com.example.domain.MetabolismSimulationModel
+import com.example.domain.NutritionEstimate
 import com.example.ui.components.CalorieGaugeRing
+import com.example.ui.components.CustomFoodEditorSheet
+import com.example.ui.components.CustomFoodFormData
+import com.example.ui.components.EditFoodLogSheet
 import com.example.ui.components.MacroBar
-import com.example.ui.components.ProfileCalculatorSheet
 import com.example.ui.components.formatNumberTr
 import com.example.ui.components.phaseColor
 import com.example.ui.theme.CarbsColor
@@ -94,9 +100,16 @@ fun HomeScreen(
     onDeleteExerciseLog: (Long) -> Unit,
     onNavigateToTab: (Int) -> Unit,
     onOpenMetabolismSim: () -> Unit = {},
+    onOpenKrebsCycle: () -> Unit = onOpenMetabolismSim,
+    onOpenWeightEstimator: () -> Unit = {},
+    onOpenProfile: () -> Unit = {},
+    onAddCustomFood: (CustomFoodFormData) -> Unit = {},
+    onUpdateFoodLog: (FoodLogEntry) -> Unit = {},
+    onEstimateNutrition: (suspend (String) -> NutritionEstimate?)? = null,
     modifier: Modifier = Modifier
 ) {
-    var showProfileSheet by remember { mutableStateOf(false) }
+    var showCustomFoodSheet by remember { mutableStateOf(false) }
+    var editingLog by remember { mutableStateOf<FoodLogEntry?>(null) }
 
     val remaining = state.metrics.targetCalories + state.caloriesBurned - state.caloriesIn
     val activityLabel = runCatching { ActivityLevel.valueOf(state.profile.activityLevel).label }.getOrDefault("Orta Aktif")
@@ -165,6 +178,52 @@ fun HomeScreen(
                                 )
                             )
                     )
+                    val profileName = state.profile.name.trim()
+                    val showInitial = profileName.isNotEmpty() && !profileName.equals("Kullanıcı", ignoreCase = true)
+                    Surface(
+                        onClick = onOpenProfile,
+                        shape = RoundedCornerShape(50),
+                        color = Color.White.copy(alpha = 0.90f),
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(10.dp)
+                            .testTag("home_open_profile_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (showInitial) {
+                                    Text(
+                                        text = profileName.first().uppercase(),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Person,
+                                        contentDescription = "Profili aç",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = "Profil",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = Color.White.copy(alpha = 0.88f),
@@ -187,10 +246,16 @@ fun HomeScreen(
                     Column(
                         modifier = Modifier.align(Alignment.BottomStart).padding(18.dp)
                     ) {
+                        val userName = state.profile.name.trim()
+                        val dateText = HealthCalculators.displayDateTurkish().replaceFirstChar { it.uppercase() }
                         Text(
-                            text = HealthCalculators.displayDateTurkish().replaceFirstChar { it.uppercase() },
+                            text = if (userName.isNotEmpty() && !userName.equals("Kullanıcı", ignoreCase = true)) {
+                                "Merhaba, $userName • $dateText"
+                            } else {
+                                dateText
+                            },
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.88f)
+                            color = Color.White.copy(alpha = 0.90f)
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
@@ -216,11 +281,18 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("Günlük Kalori Özeti", style = MaterialTheme.typography.titleLarge)
-                            IconButton(
-                                onClick = { showProfileSheet = true },
+                            FilledTonalButton(
+                                onClick = onOpenProfile,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                 modifier = Modifier.testTag("open_calculator_button")
                             ) {
-                                Icon(Icons.Rounded.Tune, contentDescription = "Kalori hesaplayıcıyı aç", tint = MaterialTheme.colorScheme.primary)
+                                Icon(
+                                    Icons.Rounded.Tune,
+                                    contentDescription = "Kişisel bilgileri düzenle",
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text("Bilgilerim")
                             }
                         }
 
@@ -351,7 +423,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Card(
-                        onClick = { showProfileSheet = true },
+                        onClick = onOpenProfile,
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)),
                         modifier = Modifier.weight(1f)
@@ -462,34 +534,53 @@ fun HomeScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)),
                     modifier = Modifier.testTag("open_metabolism_sim_card")
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                "Metabolizma Simülasyonu",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                "12 hf tahmin: ${HealthCalculators.formatDecimal(state.profile.weightKg)} → ${HealthCalculators.formatDecimal(simPreview.finalWeightKg)} kg",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                "Canlı 24s anatomi • İnsülin • Glikojen & Keton",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+                    Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    "Metabolizma Simülasyonu",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Text(
+                                    "12 hf tahmin: ${HealthCalculators.formatDecimal(state.profile.weightKg)} → ${HealthCalculators.formatDecimal(simPreview.finalWeightKg)} kg",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "Canlı 24s anatomi • Krebs döngüsü • Glikojen & Keton",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+                                )
+                            }
+                            MetabolismPreviewSparkline(
+                                points = simPreview.points,
+                                modifier = Modifier.width(86.dp)
                             )
                         }
-                        MetabolismPreviewSparkline(
-                            points = simPreview.points,
-                            modifier = Modifier.width(86.dp)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = onOpenKrebsCycle,
+                                modifier = Modifier.weight(1f).testTag("home_open_krebs_button")
+                            ) {
+                                Text("Krebs Döngüsü")
+                            }
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = onOpenWeightEstimator,
+                                modifier = Modifier.weight(1f).testTag("home_open_weight_estimator_button")
+                            ) {
+                                Text("Tahmini Kilo")
+                            }
+                        }
                     }
                 }
             }
@@ -528,9 +619,17 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Bugünün Öğünleri", style = MaterialTheme.typography.headlineMedium)
+                    Text("Bugünün Öğünleri", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = { showCustomFoodSheet = true },
+                        modifier = Modifier.testTag("home_add_custom_food_button")
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(2.dp))
+                        Text("Özel Besin")
+                    }
                     TextButton(onClick = { onNavigateToTab(2) }) {
-                        Text("Ekle")
+                        Text("Liste")
                     }
                 }
             }
@@ -551,7 +650,11 @@ fun HomeScreen(
                             Column {
                                 Text("Henüz öğün eklenmedi", style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "10.500+ çevrimdışı besin arasından seçim yapın.",
+                                    if (state.totalFoodCount > 0) {
+                                        "${formatNumberTr(state.totalFoodCount)} çevrimdışı besin arasından seçim yapın."
+                                    } else {
+                                        "17.000+ çevrimdışı besin arasından seçim yapın."
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -564,7 +667,9 @@ fun HomeScreen(
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { editingLog = log }
                     ) {
                         Row(
                             modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
@@ -592,6 +697,12 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
+                            IconButton(
+                                onClick = { editingLog = log },
+                                modifier = Modifier.testTag("edit_food_log_button_${log.id}")
+                            ) {
+                                Icon(Icons.Rounded.Edit, contentDescription = "Öğün değerlerini düzenle", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            }
                             IconButton(onClick = { onDeleteFoodLog(log.id) }) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "Öğünü sil", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -675,12 +786,23 @@ fun HomeScreen(
         }
     }
 
-    if (showProfileSheet) {
-        ProfileCalculatorSheet(
-            currentProfile = state.profile,
-            activePhase = state.activePhase,
-            onDismiss = { showProfileSheet = false },
-            onSave = onUpdateProfile
+    if (showCustomFoodSheet) {
+        CustomFoodEditorSheet(
+            initialMeal = MealType.LUNCH,
+            defaultLogToToday = true,
+            onDismiss = { showCustomFoodSheet = false },
+            onSave = onAddCustomFood,
+            onEstimateNutrition = onEstimateNutrition
+        )
+    }
+
+    editingLog?.let { logEntry ->
+        EditFoodLogSheet(
+            entry = logEntry,
+            onDismiss = { editingLog = null },
+            onSave = onUpdateFoodLog,
+            onDelete = onDeleteFoodLog,
+            onEstimateNutrition = onEstimateNutrition
         )
     }
 }
